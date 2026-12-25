@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useDraftCopy } from './useDraftCopy.ts'
 import { ArrowUpRight, Check, ChevronDown, ClipboardCopy, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { type QuickPlatform, quickAction } from '../platforms/quick.ts'
-import { adapters } from '../platforms/adapters.ts'
+import { adapters, telegramInlineQuery } from '../platforms/adapters.ts'
 import type { Channel } from '../core/types.ts'
 import { ChannelIcon, InlineError, PageTitle } from './primitives.tsx'
 import { DeviceShare } from './DeviceShare.tsx'
 import { deviceShare } from '../platforms/device.ts'
+import { PhonePicker } from './PhonePicker.tsx'
 
 const sample = '知音路由草稿测试，看到这句话就可以关闭聊天。'
 const options: QuickPlatform[] = ['Telegram', 'X', 'WhatsApp']
@@ -22,7 +23,9 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
   const [opened, mark] = useState(false)
   const [outcome, confirm] = useState('')
   const [deviceStatus, setDeviceStatus] = useState('')
+  const [picking, setPicking] = useState(false)
   const tg = platform === 'Telegram'
+  const inlineQuery = tg && telegramInlineQuery(draft)
   const prefillable = platform !== 'X'
   const account = accounts[platform]
   const normalized = adapters[platform].normalize(account.trim())
@@ -30,6 +33,11 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
   const disabled = paused || !draft.trim() || (!!action.warnings.length && !verified)
   const { box, waiting, ready, copy, note } = useDraftCopy(draft, JSON.stringify([platform, account, include]), disabled)
   const reset = () => { verify(false); mark(false); confirm(''); setDeviceStatus('') }
+  const setTarget = (value: string) => {
+    reset()
+    setPicking(false)
+    setAccounts({ ...accounts, [platform]: value })
+  }
   const open = async () => {
     if (disabled || waiting || !action.url) return
     if (!action.prefilled && !ready && !await copy(true)) return
@@ -50,19 +58,24 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
         {shareText.trim() && draft !== shareText && <button className="link-btn" disabled={paused} onClick={() => { reset(); setDraft(shareText); setInclude(false) }}>带入分享页文字</button>}
       </div>
       <textarea ref={box} className="draft" id="trial-draft" value={draft} maxLength={3000} onChange={e => { reset(); setDraft(e.target.value) }}/>
-      <label htmlFor="trial-target">{tg ? '指定聊天' : prefillable ? '国际手机号码' : '指定会话或主页'}<span className="optional">选填</span></label>
-      <input id="trial-target" type="text" autoCapitalize="none" spellCheck={false} autoComplete="off" maxLength={200}
-        placeholder={adapters[platform].hint} value={account} onChange={e => { reset(); setAccounts({ ...accounts, [platform]: e.target.value }) }}/>
+      <div className="row between target-row">
+        <label htmlFor="trial-target">{tg ? '指定聊天' : prefillable ? '国际手机号码' : '指定会话或主页'}<span className="optional">选填</span></label>
+        {prefillable && <button className="link-btn" disabled={paused || waiting} onClick={() => setPicking(true)}>选号码</button>}
+      </div>
+      {picking && prefillable && !paused && <PhonePicker close={() => setPicking(false)} useNumber={setTarget}/>}
+      <input id="trial-target" type={platform === 'WhatsApp' ? 'tel' : 'text'} autoCapitalize="none" spellCheck={false} autoComplete="off" maxLength={200}
+        placeholder={adapters[platform].hint} value={account} onChange={e => setTarget(e.target.value)}/>
       {action.error ? <InlineError message={action.error}/> : <p className="note">{action.detail}</p>}
       {action.warnings.length > 0 && <label className="check caution">
         <input type="checkbox" checked={verified} onChange={e => verify(e.target.checked)}/>
         含{action.warnings.join('、')}，链接不含正文。我已核对内容并同意复制到剪贴板。
       </label>}
-      {prefillable && !action.warnings.length && <label className="check">
+      {prefillable && !action.warnings.length && !inlineQuery && <label className="check">
         <input type="checkbox" checked={include} onChange={e => { reset(); setInclude(e.target.checked) }}/>
         允许把草稿放进 {platform} 链接，网址可能留在浏览记录中
       </label>}
-      {prefillable && include && !action.warnings.length && draft.trim() && !action.prefilled &&
+      {inlineQuery && <p className="note">以 @ 开头可能触发 Telegram 机器人查询，已关闭预填。粘贴前请核对文字。</p>}
+      {prefillable && include && !action.warnings.length && !inlineQuery && draft.trim() && !action.prefilled &&
         <p className="note">文字较长，将复制全文，请在客户端粘贴。</p>}
       <div className="check-operations">
         <button className="secondary" disabled={disabled || waiting} onClick={() => copy()} aria-label="仅复制草稿"><ClipboardCopy/>复制</button>

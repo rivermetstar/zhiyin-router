@@ -4,6 +4,7 @@
 
 | 组件 | 用途和上游许可 |
 |---|---|
+| [ical.js 2.2.1 源码](https://github.com/kewisch/ical.js/tree/277d52c8db379f133a88957793e03997a65307f4)、[对应发行源文件](https://registry.npmjs.org/ical.js/-/ical.js-2.2.1.tgz) | 原版 vCard 解析库，按 MPL 2.0 发布，构建时单独打包。完整许可随 THIRD_PARTY.txt 分发 |
 | [BAAI BGE-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5)、[Xenova ONNX 转换](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781) | 中文向量、词表与分词配置。上游标注 MIT，见 [FlagEmbedding 许可](licenses/FlagEmbedding-MIT.txt)。使用现有量化版本，未重新训练 |
 | [ONNX Model Zoo 的 MobileNetV2 INT8](https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet) | 图片和视频帧的 1000 类分类模型，文件 mobilenetv2-12-int8.onnx 在本项目命名为 vision.onnx。见 [Apache 2.0](licenses/ONNX-Models-Apache-2.0.txt)。未分发 ImageNet 数据集 |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime)、[Hugging Face Tokenizers](https://github.com/huggingface/tokenizers.js) | 本机推理和分词。MIT 及 Apache 2.0。附 [ONNX Runtime 第三方声明](licenses/ONNX-Runtime-ThirdPartyNotices.txt) |

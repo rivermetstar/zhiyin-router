@@ -23,7 +23,7 @@ const reservedX = /^(i|home|messages|notifications|intent|hashtag|search|explore
 const numericX = /^[1-9]\d{0,19}$/
 
 function phoneAccount(value: string) {
-  if (!/^\+?[\d ()-]{7,30}$/.test(value)) return
+  if (!/^\+[\d ()-]{7,30}$/.test(value)) return
   const digits = value.replace(/[ ()+-]/g, '')
   if (!/^[1-9]\d{6,14}$/.test(digits)) return
   const number = parsePhoneNumberFromString('+' + digits)
@@ -56,10 +56,16 @@ export function normalizeTelegram(raw: string) {
   return /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/.test(name) && !reserved.test(name) ? name : undefined
 }
 
+export function telegramInlineQuery(text: string) {
+  // Telegram Desktop rejects these chooser links. Some clients may interpret
+  // leading @ as a bot query. Keep the original text out of every Telegram URL.
+  return /^[\s\u200b-\u200f\ufeff\ufffc]*@/u.test(text)
+}
+
 export function telegramChooser(text: string) {
   // Telegram's web share endpoint drops empty url arguments. Preserve the full
   // plaintext as one editable payload, without appending an unrelated website.
-  return 'https://t.me/share/url?url=' + encodeURIComponent(text)
+  return telegramInlineQuery(text) ? undefined : 'https://t.me/share/url?url=' + encodeURIComponent(text)
 }
 
 export const adapters: Record<Platform, Adapter> = {
@@ -73,7 +79,7 @@ export const adapters: Record<Platform, Adapter> = {
   WhatsApp: {
     field: '含国家或地区码的手机号', hint: '+86 138 0000 0000',
     description: '用官方 wa.me 打开聊天。需对方已注册 WhatsApp，你在客户端点发送。',
-    normalize: value => phoneAccount(value.trim().replace(/^https:\/\/wa\.me\/(\d{7,15})\/?$/i, '+$1')),
+    normalize: value => phoneAccount(value.trim().replace(/^(?:https:\/\/)?wa\.me\/(\d{7,15})\/?$/i, '+$1').replace(/^00/, '+')),
     link: (phone, text) => 'https://wa.me/' + phone.slice(1) + draftQuery(text),
     supportsDraft: true, formats: ['图片', '文字', '视频'],
   },
@@ -110,7 +116,8 @@ export function prepareHandoff(scope: Scope, c: Channel, draft: string, sensitiv
   const account = adapter?.normalize(c.account)
   if (!c.enabled || !account || account !== c.account) throw Error('渠道未启用或账号格式有误')
   if (!adapter.link) return { kind: 'manual' as const, prefilled: false, url: undefined }
-  const candidate = includeText && !sensitive && adapter.supportsDraft
+  const inlineQuery = c.platform === 'Telegram' && telegramInlineQuery(draft)
+  const candidate = includeText && !sensitive && !inlineQuery && adapter.supportsDraft
     ? adapter.link(account, draft) : ''
   // Some clients truncate long OS links. Never silently truncate the message.
   const prefilled = Boolean(candidate && candidate.length <= 1900 && draft.trim())

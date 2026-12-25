@@ -11,7 +11,9 @@
 | WhatsApp | 从联系人列表中选择自己 | 带国家码的国际号码或 wa.me 号码链接，尝试打开相应聊天并预填 | 复制后手动粘贴。号码必须已注册，核对姓名并确认对方同意 |
 | 抖音、微信 | 在加密联系人里添加账号备注 | 复制草稿，用户在官方客户端中核对对象 | 设备支持系统分享时可另行选择应用和会话 |
 
-试连页不读取或持久化账号，也不访问联系人列表。用户主动填写后，可以另行点「把这个账号加入我的联系人」，解锁或创建加密空间，补充姓名、兴趣和许可后保存。隐私模式或清除网站数据可能丢失资料。安装后外链仍需要网络和相应客户端。
+试连页不自动读取或持久化账号。用户主动填写后，可以另行点「把这个账号加入我的联系人」，解锁或创建加密空间，补充姓名、兴趣和许可后保存。隐私模式或清除网站数据可能丢失资料。安装后外链仍需要网络和相应客户端。
+
+「选号码」在支持 [Contact Picker API](https://developer.chrome.com/docs/capabilities/web-apis/contact-picker) 的安全顶层窗口按次请求一位联系人的电话。没有该接口时可以手工粘贴，或选择一张 1 MiB 以内的 .vcf 名片。用 [ical.js](https://github.com/kewisch/ical.js) 在本机解析，只把电话放进选择框，不访问名片中的网址。用户手动确认国家码和号码，页面不判断对方是否注册或授权。不会向模型提供名片。
 
 ## 实测证据和边界
 
@@ -40,6 +42,8 @@
 | 微信 | 本版只作备注。开放平台登录标识与普通微信通讯录不同。未找到可授权读取个人全量会话的公开官方接口 | 提供复制或系统选人。后续用 [OpenSDK 会话分享](https://developers.weixin.qq.com/doc/oplatform/Mobile_App/Share_and_Favorites/Android.html) 或 [JS-SDK 配置分享卡片](https://developers.weixin.qq.com/doc/service/guide/h5/jssdk.html)，好友由用户选择 | 个人发送及已读不可验证。[微信客服](https://developer.work.weixin.qq.com/document/path/94677)另有客服会话接口 | 客服在用户发消息后 48 小时内可回 5 条，用户再发后可重新回复。不能套用在个人聊天。接入与认证费用以相应主体和应用后台为准 |
 
 ### Telegram 的个人身份和机器人
+
+选人页利用现有 [Telegram 分享入口](https://core.telegram.org/api/links#share-links)。官方将 url 描述为要分享的链接。纯文字作为单一可编辑内容放进这个参数属于客户端兼容行为。项目已核对 [iOS 解析](https://github.com/TelegramMessenger/Telegram-iOS/blob/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/UrlHandling/Sources/UrlHandling.swift#L543-L558)、[iOS 填入输入框](https://github.com/TelegramMessenger/Telegram-iOS/blob/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Sources/OpenResolvedUrl.swift#L675-L702)及 [Android 参数处理](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java#L2144-L2161)。[桌面客户端](https://github.com/telegramdesktop/tdesktop/blob/ee5819bf3913f9e61cb4135c07bb37f58798711e/Telegram/SourceFiles/core/local_url_handlers.cpp#L335-L360)会拒绝以 @ 开头的选人链接，[Android](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java#L2901-L2903)会在这类消息前加空格。为减少触发机器人查询的风险，这类正文只提供复制，由用户粘贴前检查。源码与公开入口验证不能证明个人手机中的最终结果。
 
 [Bot API](https://core.telegram.org/bots)的普通机器人需用户先发消息或加群，机器人身份与用户本人不同。新增的特定邀请、来宾或商务能力也需相应上下文授权。当前场景最短的路是用户已有的 Telegram 客户端。若后续做个人草稿同步，可复用 [TDLib](https://github.com/tdlib/td) 或 [mtcute](https://github.com/mtcute/mtcute)，优先用[隔离的 Test DC](https://core.telegram.org/api/auth#test-accounts)验证，绝不发布示例测试凭证。
 

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const sources = [
+  ['浏览器联系人选择器', 'https://developer.chrome.com/docs/capabilities/web-apis/contact-picker', 'navigator.contacts|contacts.select|properties|top.level|secure context'],
   ['Telegram 分享', 'https://core.telegram.org/api/links.md', 'draft_text|msg_url|share/url|phone_number'],
   ['Telegram Bot API', 'https://core.telegram.org/bots/api.md', 'private chats|business connection|direct messages|botinvite|sendMessage|guest mode'],
   ['Telegram AI 条款', 'https://telegram.org/tos/content-licensing', 'artificial intelligence|AI |licens|consent'],
@@ -22,7 +23,7 @@ const sources = [
 ]
 const repositories = ['xdevplatform/chat-xdk', 'tdlib/td', 'mtcute/mtcute', 'grammyjs/grammY', 'gram-js/gramjs',
   'fbsamples/whatsapp-api-examples', 'catamphetamine/libphonenumber-js', 'ngxson/wllama', 'microsoft/onnxruntime',
-  'openai/sign-in-with-chatgpt-devkit']
+  'openai/sign-in-with-chatgpt-devkit', 'kewisch/ical.js']
 
 const digest = value => createHash('sha256').update(value).digest('hex')
 export function semanticFingerprint(text, keywords) {

@@ -8,6 +8,7 @@ const safeDecode = (s: string) => { try { return decodeURIComponent(s) } catch {
 export function detectRisks(raw: string) {
   const s = scrub(safeDecode(raw))
   const rules: [string, RegExp][] = [
+    ['不完整的字符', /[\ud800-\udfff]/u],
     ['登录或付款凭据', /验证码|动态码|密码|口令|密钥|私钥|助记词|银行卡|信用卡|[?&](?:token|access_token|key|code|auth|sig|password|signature|secret)=|one.time.password|pass(word|code)|\botp\b|api[ _-]?key|sk-[\w-]{8,}|\b(?:\d[ -]?){14,19}\b/i],
     ['个人联系方式', /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\+?\d(?:[ -]?\d){9,14}|手机号|电话号码|家庭住址|我家在|我住在|门牌号|收货地址|身份证|护照/i],
     ['私人或敏感信息', /保密|不要转发|别外传|内部资料|机密|私密|病历|确诊|诊断书|癌症|疾病|得了病|抑郁|焦虑|自杀|薪资|工资|存款|转账|怀孕|定位|经纬度|confidential|private key|medical record/i],

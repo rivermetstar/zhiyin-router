@@ -27,7 +27,7 @@ export function quickAction(platform: QuickPlatform, input: string, text: string
     const chooser = canPrefill ? tg ? telegramChooser(draft) : 'https://wa.me/?text=' + encodeURIComponent(draft) : undefined
     const safeChooser = chooser && chooser.length <= 1900 ? chooser : undefined
     const prefilled = handoff?.prefilled ?? Boolean(safeChooser)
-    const error = invalid ? tg ? '请核对 Telegram 用户名、个人主页链接或带 + 的国际号码。' : '请使用完整国际号码或只含号码的 wa.me 链接。' : undefined
+    const error = invalid ? tg ? '请核对 Telegram 用户名、个人主页链接或带 + 的国际号码。' : '请使用带 + 的国际号码或只含号码的 wa.me 链接。' : undefined
     return {
       warnings, prefilled, target: account ? 'direct' : 'choose',
       label: account ? prefilled ? '打开指定聊天' : '复制并打开聊天' :
