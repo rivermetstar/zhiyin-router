@@ -1,0 +1,13 @@
+知音路由
+
+先完整解压。Windows x64 便携版双击 start.cmd，无需安装 Node.js。通用版要求 Node.js 22.18 或以上，推荐 24 LTS。macOS 和 Linux 可以在解压目录运行 sh start.command，Windows 双击 start.cmd。
+
+如果浏览器没有自动打开，访问 http://127.0.0.1:4280/ 。窗口保持开启，按 Ctrl+C 停止。本机端口可通过 ZHIYIN_PORT 指定。不要从文件管理器双击 dist 中的 HTML。
+
+先试「平台」。Telegram 可选择收藏夹，X 会复制后打开私信，WhatsApp 可选择自己。查看草稿后即可退出，最后一步由你在聊天里发送。虚拟联系人全程模拟。仅在你同意后，已核验的真实账号才应加入个人空间。原始文件和消息不写入记录。
+
+联系人与记录存在本机浏览器，换设备、端口、浏览器或域名不会自动同步。不要清除浏览器资料或忘记本机口令。添加的账号和试连用的网址可能出现在系统或浏览器历史中。可关掉在链接里预填正文的选项。
+
+手机也可直接访问 https://www.quicktestapp.com/ 。无需在电脑开放端口。iPhone 用 Safari 的分享菜单添加到主屏幕，Android 在 Chrome 菜单安装应用或添加到主屏幕。
+
+项目与使用文档见 https://github.com/rivermetstar/zhiyin-router 。本版不含任何作者密钥，未默认接入外部模型。源代码为 MIT，第三方声明见 dist/THIRD_PARTY.txt。

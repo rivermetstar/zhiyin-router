@@ -1,0 +1,16 @@
+# 第三方素材与软件说明
+
+自有代码采用 [MIT](LICENSE)。各第三方组件、字体和权重适用其原许可。产品名称、图标中的平台标识和商标属于各权利人。项目与这些平台没有隶属关系。界面概念稿、纸飞机、天空、虚拟头像与示例插图为本项目借助图像生成工具创作，无真实用户照片。
+
+| 组件 | 用途和上游许可 |
+|---|---|
+| [BAAI BGE-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5)、[Xenova ONNX 转换](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781) | 中文向量、词表与分词配置。上游标注 MIT，见 [FlagEmbedding 许可](licenses/FlagEmbedding-MIT.txt)。使用现有量化版本，未重新训练 |
+| [ONNX Model Zoo 的 MobileNetV2 INT8](https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet) | 图片和视频帧的 1000 类分类模型，文件 mobilenetv2-12-int8.onnx 在本项目命名为 vision.onnx。见 [Apache 2.0](licenses/ONNX-Models-Apache-2.0.txt)。未分发 ImageNet 数据集 |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime)、[Hugging Face Tokenizers](https://github.com/huggingface/tokenizers.js) | 本机推理和分词。MIT 及 Apache 2.0。附 [ONNX Runtime 第三方声明](licenses/ONNX-Runtime-ThirdPartyNotices.txt) |
+| [wllama](https://github.com/ngxson/wllama)、[llama.cpp](https://github.com/ggml-org/llama.cpp) | 可选的 WebAssembly 推理，MIT。[Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) 的 [Unsloth 量化文件](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF)由用户另行选择，不随安装包分发 |
+| [React](https://github.com/facebook/react)、[idb](https://github.com/jakearchibald/idb)、[libphonenumber-js](https://github.com/catamphetamine/libphonenumber-js)、[noble-hashes](https://github.com/paulmillr/noble-hashes) | 界面、IndexedDB、电话解析和本机文件摘要。MIT、ISC 等，含电话号码元数据声明 |
+| [Noto Sans SC](https://fontsource.org/fonts/noto-sans-sc)、[Lucide](https://github.com/lucide-icons/lucide) | 本地中文字体 SIL OFL 1.1，组件图标 ISC 和 MIT 声明 |
+| [Node.js](https://nodejs.org/) | 仅 Windows x64 便携包附带官方 Node 可执行文件和完整的 Node 许可声明 |
+| [Chat XDK](https://github.com/xdevplatform/chat-xdk) | 仅离线互操作测试使用，不随前端和桌面包分发。构建和测试用的其余依赖以 package-lock.json 为准 |
+
+模型地址和字节校验值见 [scripts/models.mjs](scripts/models.mjs)。生产构建从固定依赖和 licenses 目录收集完整声明，网站或本地启动后可打开 [THIRD_PARTY.txt](https://www.quicktestapp.com/THIRD_PARTY.txt) 查阅。
