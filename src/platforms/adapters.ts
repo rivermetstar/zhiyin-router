@@ -56,16 +56,22 @@ export function normalizeTelegram(raw: string) {
   return /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/.test(name) && !reserved.test(name) ? name : undefined
 }
 
-export function telegramInlineQuery(text: string) {
-  // Telegram Desktop rejects these chooser links. Some clients may interpret
-  // leading @ as a bot query. Keep the original text out of every Telegram URL.
-  return /^[\s\u200b-\u200f\ufeff\ufffc]*@/u.test(text)
+export function prefillIssue(platform: Platform, text: string) {
+  if (/[\ud800-\udfff]/u.test(text)) return '文字中有不完整的字符，请删掉后重新输入。'
+  if (platform === 'Telegram' && /^[\s\u200b-\u200f\ufeff\ufffc]*@/u.test(text)) {
+    return '以 @ 开头可能触发 Telegram 机器人查询，已关闭预填。粘贴前请核对文字。'
+  }
+  // The wa.me redirect can replace emoji sequences (including BMP emoji)
+  // with U+FFFD. Ordinary ASCII numbers, hashes and plus signs are safe.
+  if (platform === 'WhatsApp' && /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Emoji_Modifier}\u20e3\ufe0f]/u.test(text)) {
+    return 'WhatsApp 链接可能丢失表情，已关闭预填。请复制原文后粘贴。'
+  }
 }
 
 export function telegramChooser(text: string) {
   // Telegram's web share endpoint drops empty url arguments. Preserve the full
   // plaintext as one editable payload, without appending an unrelated website.
-  return telegramInlineQuery(text) ? undefined : 'https://t.me/share/url?url=' + encodeURIComponent(text)
+  return prefillIssue('Telegram', text) ? undefined : 'https://t.me/share/url?url=' + encodeURIComponent(text)
 }
 
 export const adapters: Record<Platform, Adapter> = {
@@ -116,8 +122,7 @@ export function prepareHandoff(scope: Scope, c: Channel, draft: string, sensitiv
   const account = adapter?.normalize(c.account)
   if (!c.enabled || !account || account !== c.account) throw Error('渠道未启用或账号格式有误')
   if (!adapter.link) return { kind: 'manual' as const, prefilled: false, url: undefined }
-  const inlineQuery = c.platform === 'Telegram' && telegramInlineQuery(draft)
-  const candidate = includeText && !sensitive && !inlineQuery && adapter.supportsDraft
+  const candidate = includeText && !sensitive && !prefillIssue(c.platform, draft) && adapter.supportsDraft
     ? adapter.link(account, draft) : ''
   // Some clients truncate long OS links. Never silently truncate the message.
   const prefilled = Boolean(candidate && candidate.length <= 1900 && draft.trim())

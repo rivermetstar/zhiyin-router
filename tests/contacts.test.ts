@@ -50,3 +50,20 @@ test('a leading mention never becomes an inline Telegram request. Broken charact
   assert.equal(quickAction('Telegram','','发给 @朋友',true).prefilled, true)
   assert.equal(quickAction('WhatsApp','+12025550111','@name 你好',true).prefilled, true)
 })
+test('WhatsApp routes emoji via clipboard without changing ordinary Chinese, numeric, or URL payloads', () => {
+  const channel = { platform: 'WhatsApp', account: '+12025550111', enabled: true } as const
+  for (const emoji of ['😊', '☕', '☺', '❤️', '✈️', '👩🏿‍💻', '🇨🇳', '1️⃣', '🎯']) {
+    const draft = '分享' + emoji + '今晚'
+    const quick = quickAction('WhatsApp', '', draft, true)
+    assert.equal(quick.prefilled, false)
+    assert.equal(quick.url, 'https://web.whatsapp.com/')
+    assert.equal(quickAction('WhatsApp', channel.account, draft, true).url, 'https://wa.me/12025550111')
+    assert.equal(prepareHandoff('personal', channel, draft, false, true).url, 'https://wa.me/12025550111')
+    assert.equal(quickAction('Telegram', '', draft, true).prefilled, true)
+  }
+  for (const draft of ['北𠮷祥','早安！和你分享这个。\n#好天气 A+B & C = D / E 100%', 'https://example.test/1?a=x&b=2']) {
+    const msg = quickAction('WhatsApp', '', draft, true)
+    assert.equal(msg.prefilled, true)
+    assert.equal(new URL(msg.url!).searchParams.get('text'), draft)
+  }
+})

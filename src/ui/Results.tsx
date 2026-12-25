@@ -3,7 +3,7 @@ import { CircleCheck, ClipboardCopy, Send, ShieldCheck, Sparkles, TriangleAlert,
 import { type Analysis, type Contact, type Match, type Platform, type Results, type State } from '../core/types.ts'
 import { confirmationReasons, decide, eligibility } from '../core/policy.ts'
 import { detectRisks } from '../core/analyze.ts'
-import { adapters, prepareHandoff, telegramInlineQuery, xDestination } from '../platforms/adapters.ts'
+import { adapters, prepareHandoff, prefillIssue, xDestination } from '../platforms/adapters.ts'
 import { ReviewSheet, type ReviewCallback } from './ReviewSheet.tsx'
 import { reviewInput, type Review } from '../core/cloud.ts'
 import { Avatar, ChannelIcon, InlineError, PageTitle, Select, Sheet } from './primitives.tsx'
@@ -106,7 +106,7 @@ export function ConfirmDraft({ state, person, match, analysis, close, commit, er
   const sensitive = analysis.risks.length > 0 || detectRisks(draft).length > 0
   const handoff = prepareHandoff(state.scope, account, draft, sensitive, includeText)
   const manual = handoff.kind === 'manual'
-  const inlineQuery = platform === 'Telegram' && telegramInlineQuery(draft)
+  const issue = prefillIssue(platform, draft)
   const { box, waiting, ready, copied, note, copy } = useDraftCopy(draft, JSON.stringify([platform, includeText]), disabled)
   const needsCopy = handoff.kind === 'link' && !handoff.prefilled && !ready
   const x = platform === 'X' ? xDestination(account.account) : undefined
@@ -127,8 +127,8 @@ export function ConfirmDraft({ state, person, match, analysis, close, commit, er
     {risk.length > 0 && <label className="check caution"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)}/>
       {risk.join('、')}。我已核对收件人和内容。</label>}
     {!demo && !manual && <>
-      {inlineQuery && <p className="note">以 @ 开头可能触发 Telegram 机器人查询，已关闭预填。粘贴前请核对文字。</p>}
-      {adapters[platform].supportsDraft && !sensitive && !inlineQuery && <label className="check"><input type="checkbox" checked={includeText} onChange={e => setInclude(e.target.checked)}/>
+      {issue && <p className="note">{issue}</p>}
+      {adapters[platform].supportsDraft && !sensitive && !issue && <label className="check"><input type="checkbox" checked={includeText} onChange={e => setInclude(e.target.checked)}/>
         允许把草稿放进平台链接，网址可能留在浏览记录中</label>}
       {!handoff.prefilled && <p className="note">链接不含正文，请复制后粘贴到聊天。</p>}
       <button className="secondary wide" disabled={disabled || waiting} onClick={() => copy()}>

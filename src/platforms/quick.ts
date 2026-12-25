@@ -1,5 +1,5 @@
 import { detectRisks } from '../core/analyze.ts'
-import { adapters, prepareHandoff, telegramChooser, xDestination } from './adapters.ts'
+import { adapters, prefillIssue, prepareHandoff, telegramChooser, xDestination } from './adapters.ts'
 
 export type QuickPlatform = 'Telegram' | 'WhatsApp' | 'X'
 export type QuickTarget = 'choose' | 'direct' | 'inbox' | 'profile' | 'thread' | 'compose'
@@ -19,7 +19,7 @@ export function quickAction(platform: QuickPlatform, input: string, text: string
   const account = adapters[platform].normalize(input.trim())
   const draft = text.trim()
   const warnings = detectRisks(draft)
-  const canPrefill = Boolean(draft && !warnings.length && include)
+  const canPrefill = Boolean(draft && !warnings.length && include && !prefillIssue(platform, draft))
   const handoff = account ? prepareHandoff('personal', { platform, account, enabled: true }, draft, !!warnings.length, include) : undefined
   const invalid = !!input.trim() && !account
   if (platform !== 'X') {
@@ -31,11 +31,11 @@ export function quickAction(platform: QuickPlatform, input: string, text: string
     return {
       warnings, prefilled, target: account ? 'direct' : 'choose',
       label: account ? prefilled ? '打开指定聊天' : '复制并打开聊天' :
-        prefilled ? '在 ' + platform + ' 选人' : '复制并打开 ' + platform,
+        prefilled ? '在 ' + platform + ' 选人' : '复制并打开网页版',
       detail: account ? tg ? '先核对对方资料。只有允许你发消息的会话才可能预填。' : '只对已注册 WhatsApp 的号码有效。打开后请核对姓名和号码。' :
         prefilled ? tg ? '打开后选「收藏夹 / Saved Messages」试一下，看到草稿就可以退出。' :
           '打开后可以选择与自己的聊天。看到草稿就可以关闭，不用发送。' :
-          '请在 ' + platform + ' 手动选择聊天并粘贴，链接里不带正文。',
+          '在 ' + platform + ' 网页版选人后粘贴。手机也可点「复制」，再切到应用。',
       url: error ? undefined : handoff?.url ?? safeChooser ?? (tg ? 'https://web.telegram.org/' : 'https://web.whatsapp.com/'),
       error,
     }

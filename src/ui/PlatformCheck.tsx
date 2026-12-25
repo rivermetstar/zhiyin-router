@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useDraftCopy } from './useDraftCopy.ts'
 import { ArrowUpRight, Check, ChevronDown, ClipboardCopy, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { type QuickPlatform, quickAction } from '../platforms/quick.ts'
-import { adapters, telegramInlineQuery } from '../platforms/adapters.ts'
+import { adapters, prefillIssue } from '../platforms/adapters.ts'
 import type { Channel } from '../core/types.ts'
 import { ChannelIcon, InlineError, PageTitle } from './primitives.tsx'
 import { DeviceShare } from './DeviceShare.tsx'
@@ -25,7 +25,7 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
   const [deviceStatus, setDeviceStatus] = useState('')
   const [picking, setPicking] = useState(false)
   const tg = platform === 'Telegram'
-  const inlineQuery = tg && telegramInlineQuery(draft)
+  const issue = prefillIssue(platform, draft)
   const prefillable = platform !== 'X'
   const account = accounts[platform]
   const normalized = adapters[platform].normalize(account.trim())
@@ -70,12 +70,12 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
         <input type="checkbox" checked={verified} onChange={e => verify(e.target.checked)}/>
         含{action.warnings.join('、')}，链接不含正文。我已核对内容并同意复制到剪贴板。
       </label>}
-      {prefillable && !action.warnings.length && !inlineQuery && <label className="check">
+      {prefillable && !action.warnings.length && !issue && <label className="check">
         <input type="checkbox" checked={include} onChange={e => { reset(); setInclude(e.target.checked) }}/>
         允许把草稿放进 {platform} 链接，网址可能留在浏览记录中
       </label>}
-      {inlineQuery && <p className="note">以 @ 开头可能触发 Telegram 机器人查询，已关闭预填。粘贴前请核对文字。</p>}
-      {prefillable && include && !action.warnings.length && !inlineQuery && draft.trim() && !action.prefilled &&
+      {issue && <p className="note">{issue}</p>}
+      {prefillable && include && !action.warnings.length && !issue && draft.trim() && !action.prefilled &&
         <p className="note">文字较长，将复制全文，请在客户端粘贴。</p>}
       <div className="check-operations">
         <button className="secondary" disabled={disabled || waiting} onClick={() => copy()} aria-label="仅复制草稿"><ClipboardCopy/>复制</button>
