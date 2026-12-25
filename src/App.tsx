@@ -3,7 +3,7 @@ import { CalendarDays, ChevronDown, CirclePause, CirclePlay, Inbox as InboxIcon,
 import { analyze } from './core/analyze.ts'
 import { enqueue, parseShortcut, type QueuedIdea } from './core/inbox.ts'
 import { rank } from './core/rank.ts'
-import { LocalModels, useLocalJudge } from './ui/LocalModels.tsx'
+import { LocalModels, prepareOffline, useLocalJudge } from './ui/LocalModels.tsx'
 import type { ReviewChoice } from './ui/ReviewSheet.tsx'
 import { applyReview } from './core/cloud.ts'
 import { dispatch, feedback, log } from './core/actions.ts'
@@ -120,9 +120,10 @@ export default function App() {
     // Visiting #connect for the first time should not download any models.
     if (page !== '分享') return
     const timer = setTimeout(() => {
-      if (!(navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData) void warmUp()
+      if ((navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData) return
+      void warmUp()
       if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-        void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {})
+        void prepareOffline().catch(() => {})
       }
     }, 350)
     return () => clearTimeout(timer)

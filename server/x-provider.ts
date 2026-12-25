@@ -141,7 +141,7 @@ export function createXPort(settings: XSettings, network: typeof fetch = fetch):
       await exchange
       signal.throwIfAborted()
       if (hosted) {
-        mcp = new Client({ name: 'zhiyin-router', version: '0.3.0' })
+        mcp = new Client({ name: 'zhiyin-router', version: '0.3.1' })
         const transport = new StreamableHTTPClientTransport(new URL(endpoint), {
           requestInit: { headers: { authorization: 'Bearer ' + session!.access_token } },
           fetch: request, reconnectionOptions: { initialReconnectionDelay: 1000, maxReconnectionDelay: 1000,

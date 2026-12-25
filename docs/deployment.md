@@ -14,7 +14,7 @@
 | 手机独立使用 | [网页版](https://www.quicktestapp.com/)添加到主屏幕。先联网打开「分享」并等离线资源缓存完成 | 静态文件需要 HTTPS 托管。域名负责寻址。使用现有站点的用户不用购买域名，个人数据与电脑端分开 |
 | 自行运营一个网址 | Cloudflare Workers Static Assets，只发布 `dist/` | [静态请求目前免费且不限次数](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)。自有域名续费按注册商账单。启用其他付费资源另计 |
 
-静态站点只提供前端与通用模型。首次打开「分享」会准备约 46.6 MiB 的未压缩离线资源，建议使用 Wi-Fi。模型文件中最大约 22.9 MiB。以 1000 次完整首次加载估算，未压缩资源合计约 45.5 GiB，实际流量受压缩和缓存影响。浏览器可以回收离线缓存，离线时平台跳转和外部复核仍然需要网络。新版本发布后请关闭旧标签页和主屏幕窗口，再重新打开。
+静态站点只提供前端与通用模型。首次打开「分享」通常会准备约 46.8 MiB 的未压缩离线资源，建议使用 Wi-Fi。浏览器报告省流量模式时跳过自动准备。直接打开存档、试连或收件箱时，可点「设置 → 缓存离线资源」，看到「离线资源已就绪」再断网。下载遇到网络问题只对失败的静态文件额外重试至多两次，不会重试账号操作。模型文件中最大约 22.9 MiB。以 1000 次完整首次加载估算，未压缩资源合计约 45.7 GiB，实际流量受压缩和缓存影响。浏览器可以回收离线缓存，离线时平台跳转和外部复核仍然需要网络。新版本发布后请关闭旧标签页和主屏幕窗口，再重新打开。
 
 ### Cloudflare
 
@@ -30,6 +30,10 @@ ZHIYIN_DOMAIN=router.example.com npx --no-install cf deploy dist
 ```
 
 部署配置见 [cloudflare.config.ts](../cloudflare.config.ts)。生产站点只绑定 www.quicktestapp.com。根域名不在部署范围内。发布后检查主页、/#connect、/#telegram、manifest、sw.js、模型文件、响应头、无网重载、虚拟确认及平台跳转。不要在构建环境中设置浏览器可见的模型密钥。回滚可在新目录检出上一版正式标签，构建后重新发布同一静态站点，确认旧数据能够读取。不要清理用户浏览器资料。
+
+首页在 [公开响应头配置](../public/_headers)中声明 `public, no-transform, max-age=0, must-revalidate`，防止托管平台给 HTML 注入额外脚本。参见 [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/)。浏览器另以 CSP 限制脚本与连接。响应头变化会更新离线资源版本。升级时如仍看到旧页面，请关闭该站点的所有标签及主屏幕应用，再联网打开，不要清除个人资料。
+
+部署后在本次构建目录运行 `npm run check:site`，检查生产首页与 Service Worker 的公开响应、缓存策略和实际字节。默认检查 `www.quicktestapp.com`，其他站点可用 `ZHIYIN_SITE=https://router.example.com/ npm run check:site`。检查只发送公开 GET 请求。此命令针对提供同等响应头的静态部署。桌面安装包请以对应发布标签和校验文件为准。
 
 [Vercel Hobby](https://vercel.com/docs/plans/hobby) 可作个人原型的静态托管备选，构建命令 `npm run build`，输出目录 `dist`，注意流量、使用条款和资源大小。[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) 可承载公开的静态项目演示，子目录构建时设置 `ZHIYIN_BASE=/zhiyin-router/`。其他托管商需逐项核对 [安全头](../public/_headers) 和缓存策略，无法保持同等保护时仅用虚拟资料。这两条备选路径未部署。
 

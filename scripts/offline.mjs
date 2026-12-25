@@ -3,6 +3,9 @@ import { readFile, readdir, writeFile, stat } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 const files = []
 const version = createHash('sha256')
+// Cached responses retain their HTTP headers. Change the offline version
+// when the site's CSP or transformation policy changes, even for identical HTML.
+version.update(await readFile('dist/_headers'))
 let bytes = 0
 for (const raw of (await readdir('dist', { recursive: true })).sort()) {
   const name = raw.split(sep).join('/')

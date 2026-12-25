@@ -10,6 +10,23 @@ const inbox = new Map()
 const sharePath = new URL('receive', base).pathname
 const shellPath = new URL('index.html', base).pathname
 
+// Retry only the individual public file that failed. In particular, never
+// repeat a share, an account request, or a POST due to a connection drop.
+async function storeAsset(cache, url) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await cache.add(new Request(url, {
+        credentials: 'omit', redirect: 'error',
+        cache: !attempt && url.startsWith(base + 'assets/') ? 'default' : 'no-cache',
+      }))
+      return
+    } catch (error) {
+      if (attempt >= 2 || !['TypeError', 'NetworkError', 'AbortError'].includes(error?.name)) throw error
+      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)))
+    }
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(current)
@@ -17,9 +34,7 @@ self.addEventListener('install', event => {
     try {
       // Limit simultaneous fetches on mobile. If any item fails, leave the prior installation untouched.
       for (let i = 0; i < items.length; i += 8) {
-        await cache.addAll(items.slice(i, i + 8).map(url => new Request(url, {
-          credentials: 'omit', cache: url.startsWith(base + 'assets/') ? 'default' : 'no-cache',
-        })))
+        await Promise.all(items.slice(i, i + 8).map(url => storeAsset(cache, url)))
       }
     } catch (e) { await caches.delete(current); throw e }
   })())

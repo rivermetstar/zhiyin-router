@@ -38,14 +38,15 @@ async function windowsPath(path: string) {
 async function compile(dir: string) {
   const target = join(dir, 'PhonePreview.exe')
   const metadata = await windowsPath(join(windows, 'System32/WinMetadata'))
-  const refs = ['System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime', 'System.Threading.Tasks', 'System.Web.Extensions', 'System.Collections']
+  const refs = ['System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime', 'System.Threading.Tasks',
+    'System.Web.Extensions', 'System.Collections', 'System.Windows.Forms']
   await execute(framework, ['-nologo', '-utf8output', '-codepage:65001', '-target:exe', '-optimize+', '-warnaserror+',
     '-out:' + await windowsPath(target), ...refs.map(n => '-r:' + n + '.dll'),
     ...['Foundation', 'Devices', 'Storage', 'Networking', 'System'].map(n => '-r:' + metadata + '\\Windows.' + n + '.winmd'),
     await windowsPath(source)])
   if (!win) await chmod(target, 0o700)
   const probe = JSON.parse(await execute(target, ['--self-test']))
-  if (probe.kind !== 'tested' || probe.fragments < 10) throw fail()
+  if (probe.kind !== 'tested' || probe.uiThread !== true || probe.fragments < 10) throw fail()
   return target
 }
 

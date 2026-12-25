@@ -38,8 +38,14 @@ export function useLocalJudge() {
   return { active, load, loading, reset, status }
 }
 
+export function prepareOffline() {
+  return navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js')
+}
+
 function OfflineStatus() {
   const [label, setLabel] = useState('检查离线资源…')
+  const [canStart, setCanStart] = useState(false)
+  const [starting, setStarting] = useState(false)
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) { setLabel('当前环境未启用离线安装'); return }
     let alive = true
@@ -47,17 +53,30 @@ function OfflineStatus() {
       try {
         const reg = await navigator.serviceWorker.getRegistration()
         if (!alive) return
+        setCanStart(!reg?.waiting && !reg?.active && !reg?.installing)
         setLabel(reg?.waiting ? '关闭所有知音路由页面后即可更新' :
-          navigator.serviceWorker.controller ? '离线资源已就绪' :
-            reg?.installing ? '正在缓存离线资源，请保持联网' : '未完成离线缓存，联网后刷新重试')
-      } catch { if (alive) setLabel('无法检查离线资源') }
+          reg?.installing ? '正在缓存离线资源，请保持联网' :
+            navigator.serviceWorker.controller ? '离线资源已就绪' :
+              reg?.active ? '刷新页面后可离线使用' : '尚未缓存离线资源，建议使用 Wi-Fi')
+      } catch { if (alive) { setCanStart(false); setLabel('无法检查离线资源') } }
     }
     void update()
     const timer = setInterval(update, 3500)
     navigator.serviceWorker.addEventListener('controllerchange', update)
     return () => { alive = false; clearInterval(timer); navigator.serviceWorker.removeEventListener('controllerchange', update) }
   }, [])
-  return <small role="status" className="offline-info">{label}</small>
+  return <>
+    <small role="status" className="offline-info">{starting ? '正在准备离线资源…' : label}</small>
+    {canStart && <button className="link-btn" disabled={starting} onClick={async () => {
+      setStarting(true)
+      try {
+        await prepareOffline()
+        setLabel('正在缓存离线资源，请保持联网')
+        setCanStart(false)
+      } catch { setLabel('请检查网络和浏览器存储权限后重试') }
+      finally { setStarting(false) }
+    }}><Download/>缓存离线资源（约 47 MiB）</button>}
+  </>
 }
 
 export function LocalModels({ judge }: { judge: ReturnType<typeof useLocalJudge> }) {

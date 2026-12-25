@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
+using Forms = System.Windows.Forms;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Devices.Enumeration;
@@ -187,6 +188,14 @@ internal sealed class PhonePreview {
         var devices = await DeviceInformation.FindAllAsync(selector).ToTask();
         return devices.Where(d => d.Pairing.IsPaired && !String.IsNullOrWhiteSpace(d.Name)).Take(64).ToArray();
     }
+    // Windows may request consent from this thread. Fail closed if the
+    // continuation after device enumeration ever loses the UI dispatcher.
+    static void RequireUiThread() {
+        if (!Forms.Application.MessageLoop ||
+            Thread.CurrentThread.GetApartmentState() != ApartmentState.STA ||
+            !(SynchronizationContext.Current is Forms.WindowsFormsSynchronizationContext))
+            throw new InvalidOperationException();
+    }
     async Task Listen() {
         // The parent pipe must remain open. No re-connect or pairing on our own.
         string id = Console.ReadLine();
@@ -194,6 +203,7 @@ internal sealed class PhonePreview {
         var stop = Task.Run(() => Console.ReadLine());
         var devices = await Paired();
         if (!devices.Any(d => d.Id == id) || stop.IsCompleted) throw new InvalidOperationException();
+        RequireUiThread();
         using (var phone = await BluetoothLEDevice.FromIdAsync(id).ToTask()) {
             if (phone == null || !phone.DeviceInformation.Pairing.IsPaired || stop.IsCompleted) throw new InvalidOperationException();
             var result = await phone.GetGattServicesForUuidAsync(ServiceId, BluetoothCacheMode.Uncached).ToTask();
@@ -233,6 +243,11 @@ internal sealed class PhonePreview {
     }
     // Synthetic fragments only. The test never enumerates Bluetooth devices.
     static async Task Test() {
+        RequireUiThread();
+        int mainThread = Thread.CurrentThread.ManagedThreadId;
+        await Task.Delay(15);
+        RequireUiThread();
+        Check(Thread.CurrentThread.ManagedThreadId == mainThread);
         var old = new byte[] { 0, 4, 4, 1, 21, 0, 0, 0 };
         Check(!NewEvent(old));
         old[1] = 0;
@@ -276,27 +291,43 @@ internal sealed class PhonePreview {
         Check(allowed[1] == "周末一起爬山吗");
         Check(Card("友", "验证码 123456")[1] == "敏感通知，内容已隐藏");
         Check(Card("友", "通知")[1] == "通知没有可用预览");
-        Emit(new { kind = "tested", fragments = packet.Count - 1 });
+        Emit(new { kind = "tested", fragments = packet.Count - 1, uiThread = true });
     }
 
     static async Task Run(string action) {
         if (action == "--self-test") { await Test(); return; }
         if (action == "--check") {
             var adapter = await BluetoothAdapter.GetDefaultAsync().ToTask();
+            RequireUiThread();
             Emit(new { kind = "adapter", available = adapter != null && adapter.IsLowEnergySupported });
         } else if (action == "--list") {
             var paired = await Paired();
             Emit(new { kind = "paired", devices = paired.Select(d => new { name = Clean(d.Name, 60), id = d.Id }).ToArray() });
         } else if (action == "--listen") await new PhonePreview().Listen();
     }
-    [MTAThread]
+    [STAThread]
     static int Main(string[] args) {
         Console.OutputEncoding = new UTF8Encoding(false);
         Console.InputEncoding = new UTF8Encoding(false);
         try {
             if (args.Length != 1) return 1;
-            Run(args[0]).GetAwaiter().GetResult();
-            return 0;
+            // FromIdAsync must run on a UI thread. Use a message loop even
+            // though this helper has no application windows of its own.
+            int code = 1;
+            using (var pump = new Forms.ApplicationContext())
+            using (var ui = new Forms.WindowsFormsSynchronizationContext()) {
+                SynchronizationContext.SetSynchronizationContext(ui);
+                ui.Post(async state => {
+                    try {
+                        await Run(args[0]);
+                        code = 0;
+                    } catch { Emit(new { kind = "unavailable" }); }
+                    finally { pump.ExitThread(); }
+                }, null);
+                Forms.Application.Run(pump);
+                SynchronizationContext.SetSynchronizationContext(null);
+            }
+            return code;
         } catch { Emit(new { kind = "unavailable" }); return 1; }
     }
 }

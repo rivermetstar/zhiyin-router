@@ -2,6 +2,22 @@ import { test, expect } from '@playwright/test'
 import { ideas } from '../src/data/demo.ts'
 
 test.use({ serviceWorkers: 'allow' })
+test('X file page prepares offline files only on request and can preview contacts offline', async ({ context, page }) => {
+  const models: string[] = []
+  context.on('request', r => { if (r.url().includes('/models/')) models.push(r.url()) })
+  await page.goto('/#x-file')
+  await page.getByRole('button', { name: '设置', exact: true }).click()
+  const install = page.getByRole('button', { name: /缓存离线资源/ })
+  await expect(install).toBeVisible()
+  expect(models).toEqual([])
+  await install.click()
+  await expect(page.locator('.offline-info')).toContainText('离线资源已就绪', { timeout: 35000 })
+  await context.setOffline(true)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: '用示例预览', exact: true }).click()
+  await expect(page.getByText(/可导入 3 位/)).toBeVisible()
+})
+
 test('offline PWA reload, BGE model, in-memory incoming share, and one-time consumption', async ({ context, page }) => {
   await page.goto('/')
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 35000 })
