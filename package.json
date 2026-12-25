@@ -1,16 +1,16 @@
 {
   "name": "zhiyin-social-router",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "node scripts/telegram-bundle.mjs && vite --host 127.0.0.1",
+    "dev": "node scripts/desktop-bundle.mjs && vite --host 127.0.0.1",
     "prepare:models": "node scripts/models.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && npm run prepare:models && node scripts/telegram-bundle.mjs && vite build && node scripts/notices.mjs && node scripts/offline.mjs",
+    "build": "npm run typecheck && npm run prepare:models && node scripts/desktop-bundle.mjs && vite build && node scripts/notices.mjs && node scripts/offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test",
@@ -18,13 +18,15 @@
     "deploy": "npm run build && cf deploy dist",
     "check:xdk": "node scripts/check-xdk.mjs",
     "configure:telegram": "node scripts/configure-telegram.mjs",
-    "check:telegram": "node scripts/telegram-bundle.mjs && node scripts/check-telegram.mjs"
+    "check:telegram": "node scripts/desktop-bundle.mjs && node scripts/check-telegram.mjs",
+    "check:phone": "node scripts/check-phone.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "5.3.2",
     "@huggingface/tokenizers": "0.3.0",
     "@noble/hashes": "2.5.1",
     "@wllama/wllama": "4.1.0",
+    "@zip.js/zip.js": "2.28.2",
     "ical.js": "2.2.1",
     "idb": "8.0.4",
     "libphonenumber-js": "1.13.19",
@@ -35,6 +37,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@mtcute/core": "0.32.9",
     "@mtcute/node": "0.32.9",
     "@mtcute/wasm": "0.32.9",
@@ -46,6 +49,7 @@
     "@xdevplatform/chat-xdk-server": "0.8.4",
     "cf": "1.4.0",
     "esbuild": "0.28.2",
+    "oauth4webapi": "3.8.9",
     "qrcode-generator": "2.0.4",
     "typescript": "7.1.2",
     "vite": "8.4.6"

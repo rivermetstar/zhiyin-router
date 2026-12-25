@@ -29,7 +29,7 @@ export function createTelegramPort(credentials: TelegramCredentials, testMode = 
     apiId: credentials.apiId, apiHash: credentials.apiHash, testMode, updates: false,
     storage: new MemoryStorage(), crypto: new LocalProvider(),
     platform: new NodePlatform(), transport: new TcpTransport(), logLevel: 0,
-    initConnectionOptions: { deviceModel: 'Zhiyin Router', appVersion: '0.2.0' },
+    initConnectionOptions: { deviceModel: 'Zhiyin Router', appVersion: '0.3.0' },
   })
   client.onError.add(() => { /* No user data, URLs or MTProto errors in logs. */ })
   let selfId: number | undefined

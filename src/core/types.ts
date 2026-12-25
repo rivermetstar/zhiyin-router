@@ -16,6 +16,9 @@ export type Channel = {
   enabled: boolean
   // Only for contacts imported from Telegram. An ID is not a routable phone number.
   telegram?: { userId?: string; pending?: true }
+  // Imported X accounts route by stable decimal ID. The handle is a
+  // secondary, editable identity hint and can change on X.
+  x?: { userId: string; handle?: string; pending?: true }
 }
 export interface Interest {
   label: string
@@ -81,6 +84,7 @@ export interface State {
   grants: Grant[]
   paused: boolean
   mode: Mode
+  xPending?: { rows: { id: string; name: string; username?: string }[]; created: number }
 }
 export interface Media {
   file: File

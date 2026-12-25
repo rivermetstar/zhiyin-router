@@ -105,6 +105,13 @@ export function accountKey(c: Channel) {
   return c.platform + '/' + c.account.toLowerCase()
 }
 
+export function sameAccount(a: Channel, b: Channel) {
+  if (accountKey(a) === accountKey(b)) return true
+  if (a.platform !== 'X' || b.platform !== 'X') return false
+  const handles = (c: Channel) => c.x?.handle ?? (c.account.startsWith('@') ? c.account.toLowerCase() : undefined)
+  return !!handles(a) && handles(a) === handles(b)
+}
+
 export function chooseChannel(contact: Contact, format: Format): Channel | undefined {
   const rank = (c: Channel) =>
     (c.platform === contact.preferred ? 8 : 0) +

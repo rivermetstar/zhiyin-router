@@ -9,6 +9,7 @@
   "background_color": "#ffffff",
   "theme_color": "#cfe8ff",
   "shortcuts": [
+    { "name": "本机收件箱", "url": "./#inbox", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] },
     { "name": "试连平台", "url": "./#connect", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] }
   ],
   "icons": [

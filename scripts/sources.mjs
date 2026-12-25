@@ -15,6 +15,14 @@ const sources = [
   ['Telegram AI 条款', 'https://telegram.org/tos/content-licensing', 'artificial intelligence|AI |licens|consent'],
   ['X Chat 迁移', 'https://docs.x.com/xchat/migrate-from-legacy-dms.md', 'deadline|connected-app|scope|retire|limit'],
   ['X 连接应用', 'https://docs.x.com/xchat/chat-xdk/connected-apps.md', 'connected app|permission|key change|release|group chat'],
+  ['X 关注读取', 'https://docs.x.com/x-api/users/get-following.md', 'max_results|pagination_token|following|scope'],
+  ['X 个人存档', 'https://help.x.com/en/managing-your-account/accessing-your-x-data', 'archive|request|following|zip file|download'],
+  ['X 账号核对', 'https://docs.x.com/x-for-websites/web-intents/overview.md', 'intent/user|user_id|mini.profiles'],
+  ['X 登录和撤销', 'https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code.md', 'PKCE|public client|revoke|redirect_uri|token'],
+  ['Upload-Post 授权', 'https://docs.upload-post.com/guides/mcp-server-integration/', 'oauth|revoke|register|S256|PKCE|scope'],
+  ['Upload-Post 工具权限', 'https://docs.upload-post.com/guides/mcp-tool-permissions', 'list_users|x_read|readOnlyHint|permission'],
+  ['Upload-Post 关注读取', 'https://docs.upload-post.com/api/x-reads', 'follows.read|reconnect|following|snapshot|limit'],
+  ['Upload-Post 读取额度', 'https://docs.upload-post.com/guides/x-usage-limits', 'allowance|snapshot|quota|free|budget|reading a user'],
   ['X 计价', 'https://docs.x.com/x-api/getting-started/pricing.md', 'chat\\.|DM |follow|read limit'],
   ['X 自动化', 'https://help.x.com/en/rules-and-policies/x-automation', 'direct message|DMs|consent|opt.out|automated'],
   ['WhatsApp 商业政策', 'https://business.whatsapp.com/policy', 'opt.in|template|automation|hour|AI provider'],
@@ -22,13 +30,19 @@ const sources = [
   ['WhatsApp 商业计价', 'https://business.whatsapp.com/products/platform-pricing', 'message|pricing|service window|rates'],
   ['抖音移动分享', 'https://developer.open-douyin.com/docs/resource/zh-CN/dop/ability/opensdk/share/video-create-bind', '私信|分享给|授权|权限|好友'],
   ['抖音主动私信', 'https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/open-capacity/operation/private-account/private-message', '企业|授权|每日|发送|私信'],
+  ['抖音私信通知', 'https://developer.open-douyin.com/docs/resource/zh-CN/dop/develop/webhooks/event-list', '企业号|im_receive_msg|im.direct_message|接收私信'],
+  ['多闪 App Store', 'https://apps.apple.com/cn/app/id1435602536', '多闪|抖音科技|iPhone|通知'],
+  ['iOS 蓝牙通知协议', 'https://developer.apple.com/library/archive/documentation/CoreBluetooth/Reference/AppleNotificationCenterServiceSpecification/Specification/Specification.html', 'ANCS|Notification Source|eventflags|AppIdentifier|authorization'],
+  ['iOS 通知类别和标记', 'https://developer.apple.com/library/archive/documentation/CoreBluetooth/Reference/AppleNotificationCenterServiceSpecification/Appendix/Appendix.html', 'PreExisting|CategoryID|AppIdentifier|Entertainment|Social'],
+  ['Windows 蓝牙客户端', 'https://learn.microsoft.com/en-us/windows/uwp/devices-sensors/gatt-client', 'gatt|valuechanged|bluetoothledevice|characteristic'],
   ['微信移动分享', 'https://developers.weixin.qq.com/doc/oplatform/Mobile_App/Share_and_Favorites/Android.html', 'WXSceneSession|分享|SendMessageToWX'],
   ['微信 JS-SDK', 'https://developers.weixin.qq.com/doc/service/guide/h5/jssdk.html', 'updateAppMessageShareData|分享接口|分享给朋友'],
   ['微信客服', 'https://developer.work.weixin.qq.com/document/path/94677', '48小时|客服消息|接待|发送消息'],
 ]
 const repositories = ['xdevplatform/chat-xdk', 'tdlib/td', 'mtcute/mtcute', 'telegramdesktop/tdesktop', 'grammyjs/grammY', 'gram-js/gramjs',
   'fbsamples/whatsapp-api-examples', 'catamphetamine/libphonenumber-js', 'ngxson/wllama', 'microsoft/onnxruntime',
-  'openai/sign-in-with-chatgpt-devkit', 'kewisch/ical.js']
+  'openai/sign-in-with-chatgpt-devkit', 'kewisch/ical.js', 'modelcontextprotocol/typescript-sdk', 'panva/oauth4webapi',
+  'gildas-lormeau/zip.js', 'timhutton/twitter-archive-parser', '312arjun/iphone-companion', 'reacher-dev/iphoneToWindows']
 
 const digest = value => createHash('sha256').update(value).digest('hex')
 export function semanticFingerprint(text, keywords) {
@@ -43,7 +57,7 @@ export function semanticFingerprint(text, keywords) {
 }
 async function request(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(16000), headers: {
-    'User-Agent': 'zhiyin-router-source-review/0.2 (+https://github.com/rivermetstar/zhiyin-router)',
+    'User-Agent': 'zhiyin-router-source-review/0.3 (+https://github.com/rivermetstar/zhiyin-router)',
     'Accept-Language': 'en,zh-CN;q=0.8',
   } })
   if (!r.ok) throw Error('HTTP ' + r.status)

@@ -12,8 +12,9 @@ import { PhonePicker } from './PhonePicker.tsx'
 const sample = '知音路由草稿测试，看到这句话就可以关闭聊天。'
 const options: QuickPlatform[] = ['Telegram', 'X', 'WhatsApp']
 
-export function PlatformCheck({ paused, shareText, attachment, save, telegram }: {
-  paused: boolean; shareText: string; attachment?: File; save: (channel?: Channel) => void; telegram: () => void
+export function PlatformCheck({ paused, shareText, attachment, save, showImport, phone }: {
+  phone: () => void
+  paused: boolean; shareText: string; attachment?: File; save: (channel?: Channel) => void; showImport: (platform: 'Telegram' | 'X') => void
 }) {
   const [platform, set] = useState<QuickPlatform>('Telegram')
   const [accounts, setAccounts] = useState({ Telegram: '', X: '', WhatsApp: '' })
@@ -50,7 +51,7 @@ export function PlatformCheck({ paused, shareText, attachment, save, telegram }:
     <section className="card">
       <div className="channel-tabs" role="group" aria-label="试连平台">
         {options.map(p => <button key={p} aria-label={p} aria-pressed={p === platform} onClick={() => { reset(); set(p) }}>
-          <ChannelIcon platform={p}/>{p}
+          <ChannelIcon platform={p} decorative/>{p}
         </button>)}
       </div>
       <p className="note with-icon"><ShieldCheck/>用已登录的 {platform} 试一下。无需开发者账号，最后由你在聊天里点发送。</p>
@@ -105,7 +106,9 @@ export function PlatformCheck({ paused, shareText, attachment, save, telegram }:
                 '已由你确认跳转正常。要参与日常匹配，请把朋友的账号添加到加密联系人里。'
         }</p>}
       </div>}
-      {tg && <button className="secondary wide" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入联系人</button>}
+      {platform !== 'WhatsApp' && <button className="secondary wide" onClick={() => showImport(platform)}>
+        <ChannelIcon platform={platform} decorative/><span>{tg ? '从 Telegram 批量导入联系人' : '从 X 批量导入关注'}</span>
+      </button>}
       <details className="channel-help">
         <summary>{tg ? '朋友没有 Telegram 用户名怎么办？' : prefillable ? 'WhatsApp 需要商业账号吗？' : '怎样直接打开 X 一对一会话？'}<ChevronDown/></summary>
         <p className="note">{tg ? '留空就可以在 Telegram 里选人。也可以使用对方同意提供的国际号码，如 +1 开头的号码。可否找到取决于对方的隐私设置。' :
@@ -114,6 +117,7 @@ export function PlatformCheck({ paused, shareText, attachment, save, telegram }:
       </details>
     </section>
     <p className="caption">这里只试用真实平台，不使用虚拟联系人，也不保存输入。</p>
+    <button className="secondary wide" onClick={phone}>接收 iPhone 多闪提醒<ArrowUpRight/></button>
     <button className="link-btn protect" onClick={() => save(normalized ? { platform, account: normalized, enabled: true } : undefined)}>
       <LockKeyhole/>{normalized ? '把这个账号加入我的联系人' : '管理我的加密联系人'}
     </button>

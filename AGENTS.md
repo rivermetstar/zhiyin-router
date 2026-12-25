@@ -15,6 +15,12 @@
 
 安装完成后可打开本机 [Telegram 导入页](http://127.0.0.1:4280/#telegram)，自定义端口时改为实际端口。用「用示例预览」检查名单可筛选，不要替用户扫码或选择私人文件。无需配置开发者密钥即可让用户自行导入 Telegram Desktop 的联系人 JSON。已配置的版本另有设备扫码入口，权限和操作详见 [Telegram 指南](docs/telegram.md)。普通安装不运行发行方配置程序。
 
+## 用户需要 X 或多闪时
+
+通过 [X 存档导入](http://127.0.0.1:4280/#x-file) 的示例预览验证去重。不需要开发者账号。真实存档由本人选择，使用说明见 [X 关注](docs/x.md)。[登录导入](http://127.0.0.1:4280/#x) 需要用户核对授权和额度，普通安装不发起第三方授权，不读关注关系。
+
+[我的分享](http://127.0.0.1:4280/#inbox) 可试收一条示例，[多闪提醒](http://127.0.0.1:4280/#duoshan) 可用虚拟消息演示。只检查 Windows 接收器和本机蓝牙能力可运行 `runtime\node.exe scripts\check-phone.mjs` 或 `node scripts/check-phone.mjs`。不要代替用户列出设备、配对、读取通知或开启长期监听。相关权限见[多闪指南](docs/duoshan.md)。
+
 ## 从源码安装或修改
 
 预编译版本尚未发布或系统不兼容时，优先使用正式标签的源码。仅有主分支时记录确切提交。将 [仓库](https://github.com/rivermetstar/zhiyin-router) 克隆到新目录，依次运行 `npm ci`、`npm test`、`npm run build` 和 `node scripts/serve.mjs --open`。模型随库提供并在构建中校验。需要浏览器回归时参阅[测试指南](docs/testing.md)。源码只在修改后才需重新构建，不需要发起 GitHub 登录、连接云服务或录入密钥。

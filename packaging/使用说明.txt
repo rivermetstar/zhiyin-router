@@ -2,13 +2,17 @@
 
 先完整解压。Windows x64 便携版双击 start.cmd，无需安装 Node.js。通用版要求 Node.js 22.18 或以上，推荐 24 LTS。macOS 和 Linux 可以在解压目录运行 sh start.command，Windows 双击 start.cmd。
 
-如果浏览器没有自动打开，访问 http://127.0.0.1:4280/ 。窗口保持开启，按 Ctrl+C 停止。本机端口可通过 ZHIYIN_PORT 指定。不要从文件管理器双击 dist 中的 HTML。
+如果浏览器没有自动打开，访问 http://127.0.0.1:4280/ 。窗口保持开启，按 Ctrl+C 停止。已打开同一版本时再次启动会复用当前本机服务。点「设置」可核对版本。本机端口可通过 ZHIYIN_PORT 指定。不要从文件管理器双击 dist 中的 HTML。
 
 先试「平台」。Telegram 可选择收藏夹，X 会复制后打开私信，WhatsApp 可选择自己。查看草稿后即可退出，最后一步由你在聊天里发送。虚拟联系人全程模拟。仅在你同意后，已核验的真实账号才应加入个人空间。原始文件和消息不写入记录。
 
 批量添加 Telegram 朋友请打开 http://127.0.0.1:4280/#telegram 。可先用示例预览。电脑端 Telegram Desktop 打开「设置 → 高级 → 导出 Telegram 数据」，只选「联系人列表」和「机器可读 JSON」。在导入页选择 result.json，核对并加密保存。导入后默认停用，可在联系人页批量设置匹配。不要分享导出文件。
 
 只有发行方已配置的桌面安装可扫码。扫码会授权完整的 Telegram 设备会话。请核对账号后确认读取。程序将请求退出，必要时到 Telegram「设置 → 设备」中结束本次登录。不要将登录二维码、验证码或密码交给其他人。详见 https://github.com/rivermetstar/zhiyin-router/blob/main/docs/telegram.md 。
+
+导入 X 关注请打开 http://127.0.0.1:4280/#x-file 。选择 X 官方存档 ZIP 或解压后的 data/following.js。只解析关注名单，不读私信。勾选许可后可以加密暂存或导入并保持停用。纯数字 ID 需另行核对。要保留用户名可在登录导入页用 Upload-Post。其授权包含发布等权限且读取消耗额度，详见 https://github.com/rivermetstar/zhiyin-router/blob/main/docs/x.md 。
+
+收件箱 http://127.0.0.1:4280/#inbox 可用「用示例试收」查看自动匹配。新通知入口 http://127.0.0.1:4280/#duoshan 默认关闭。先用虚拟提醒演示。配对自己的 iPhone 后可在 Windows 上尝试接收多闪新通知。系统通知授权范围较宽，仅在信任的个人电脑上使用。保持收件箱打开。停止、暂停或离开会清空预览。不会代发。配对、排查和撤销见 https://github.com/rivermetstar/zhiyin-router/blob/main/docs/duoshan.md 。
 
 联系人与记录存在本机浏览器，换设备、端口、浏览器或域名不会自动同步。不要清除浏览器资料或忘记本机口令。添加的账号和试连用的网址可能出现在系统或浏览器历史中。可关掉在链接里预填正文的选项。
 

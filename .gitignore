@@ -24,3 +24,9 @@ telegram.json
 result.json
 ChatExport_*/
 DataExport_*/
+following*.js
+following*.json
+zhiyin-x*.json
+twitter-*/
+x-archive*/
+direct-messages*.js

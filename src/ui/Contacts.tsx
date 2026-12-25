@@ -4,9 +4,10 @@ import type { Edit } from '../App.tsx'
 import { blankContact, merge, parseInterests, readImport, saveContact } from '../core/contacts.ts'
 import { log } from '../core/actions.ts'
 import { DAY, DEPTHS, FORMATS, INTENTS, PLATFORMS, type Channel, type Contact, type State } from '../core/types.ts'
-import { adapters } from '../platforms/adapters.ts'
-import { allowTelegramMatching, newTelegramContact, telegramAddress } from '../platforms/telegram-import.ts'
-import { TelegramChoices } from './TelegramChoices.tsx'
+import { adapters, sameAccount } from '../platforms/adapters.ts'
+import { telegramAddress } from '../platforms/telegram-import.ts'
+import { allowImported, newImported, type ImportPlatform } from '../platforms/imported.ts'
+import { ImportChoices } from './ImportChoices.tsx'
 import { Avatar, ChannelIcon, InlineError, PageTitle, Select, Sheet } from './primitives.tsx'
 
 function Toggles<T extends string>({ title, values, selected, update }: {
@@ -18,25 +19,25 @@ function Toggles<T extends string>({ title, values, selected, update }: {
   </div></fieldset>
 }
 
-export default function Contacts({ state, edit, notify, initial, consumed, telegram }: {
+export default function Contacts({ state, edit, notify, initial, consumed, showImport }: {
   state: State; edit: Edit; notify: (s: string) => void; initial?: Channel; consumed: () => void
-  telegram: () => void
+  showImport: (platform: ImportPlatform) => void
 }) {
   const [text, setText] = useState('')
   const [limit, setLimit] = useState(50)
   const [contact, setContact] = useState<Contact>()
   const [pending, setPending] = useState<Contact[]>()
-  const [matching, showMatching] = useState(false)
-  const fresh = state.scope === 'personal' ? state.contacts.filter(newTelegramContact) : []
+  const [matching, showMatching] = useState<ImportPlatform>()
+  const platforms: ImportPlatform[] = ['Telegram', 'X']
   const [error, setError] = useState('')
   const [consent, setConsent] = useState(false)
   useEffect(() => {
     if (!initial || state.scope !== 'personal') return
-    const saved = state.contacts.find(c => c.channels.some(ch => ch.platform === initial.platform && ch.account === initial.account))
+    const saved = state.contacts.find(c => c.channels.some(ch => sameAccount(ch, initial)))
     setContact(saved ?? { ...blankContact(), channels: [initial], preferred: initial.platform })
     consumed()
   }, [initial, state, consumed])
-  const contacts = state.contacts.filter(c => [c.name, c.nickname, c.question, ...c.channels.flatMap(ch => [ch.platform, ch.account]),
+  const contacts = state.contacts.filter(c => [c.name, c.nickname, c.question, ...c.channels.flatMap(ch => [ch.platform, ch.account, ch.x?.handle]),
     ...c.interests.map(t => t.label)].join(' ').toLowerCase().includes(text.toLowerCase().trim()))
   const view = (c: Contact) => { setError(''); setContact(c) }
   async function apply(mutate: (s: State) => void, success: string) {
@@ -56,19 +57,27 @@ export default function Contacts({ state, edit, notify, initial, consumed, teleg
       <button className="primary" onClick={() => view(blankContact())}><CirclePlus/>添加</button>
     </div>
     <p className="note">{state.scope === 'demo' ? '这里仅供模拟，资料未加密。真实账号请在右上角切换到“我的联系人”后再添加。' : '只添加获准联系的账号。点击一位朋友可关联多个平台或合并身份。'}</p>
-    {!!fresh.length && <button className="tg-fresh" onClick={() => showMatching(true)}>
-      <ChannelIcon platform="Telegram"/>
-      <span>{fresh.length} 位新朋友尚未参与匹配<small>一起设置兴趣和联系权限</small></span><ChevronRight/>
+    {state.scope === 'personal' && state.xPending && <button className="tg-fresh" onClick={() => showImport('X')}>
+      <ChannelIcon platform="X"/><span>加密待导入 · {state.xPending.rows.length} 位<small>返回 X 导入页继续核对</small></span><ChevronRight/>
     </button>}
-    {matching && <AllowMatching people={fresh} edit={edit} close={() => showMatching(false)} notify={notify}/>}
+    {state.scope === 'personal' && platforms.map(platform => {
+      const fresh = state.contacts.filter(c => newImported(c, platform))
+      return fresh.length ? <button className="tg-fresh" key={platform} onClick={() => showMatching(platform)}>
+        <ChannelIcon platform={platform}/>
+        <span>{fresh.length} 位新朋友尚未参与匹配<small>一起设置兴趣和联系权限</small></span><ChevronRight/>
+      </button> : null
+    })}
+    {matching && <AllowMatching platform={matching} people={state.contacts.filter(c => newImported(c, matching))}
+      edit={edit} close={() => showMatching(undefined)} notify={notify}/>}
     <div className="card collection">
       {!contacts.length && <div className="empty"><p>{text ? '没有找到相关联系人' : '先添加一位愿意和你交流的朋友'}</p>
-        {!text && <button className="text-btn" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入</button>}
+        {!text && platforms.map(p => <button key={p} className="text-btn" onClick={() => showImport(p)}><ChannelIcon platform={p} decorative/><span>从 {p} 批量导入</span></button>)}
       </div>}
       {contacts.slice(0, limit).map(c => {
         const tg = c.channels.find(ch => ch.telegram)
+        const x = c.channels.find(ch => ch.x)?.x
         return <button key={c.id} className="profile-line" onClick={() => view(c)}>
-        <Avatar contact={c}/><span className="grow"><b>{c.name}</b><small>{[tg && telegramAddress(tg), c.relation, ...c.interests.filter(t => t.level === '长期').map(t => t.label)].filter(Boolean).join(' · ')}</small></span>
+        <Avatar contact={c}/><span className="grow"><b>{c.name}</b><small>{[tg && telegramAddress(tg), x && (x.handle || '仅有 X ID · 请核对身份'), c.relation, ...c.interests.filter(t => t.level === '长期').map(t => t.label)].filter(Boolean).join(' · ')}</small></span>
         <span className="platform-list">{!c.allowed || !c.channels.some(ch => ch.enabled) ? <small>已停用</small> :
           c.channels.filter(ch => ch.enabled).map(ch => <ChannelIcon key={ch.platform} platform={ch.platform}/>)}</span>
         <ChevronRight/>
@@ -77,7 +86,7 @@ export default function Contacts({ state, edit, notify, initial, consumed, teleg
     </div>
     {contact && <Editor state={state} original={contact} apply={apply} error={error} close={() => setContact(undefined)}/>}
     {pending && <Sheet title="导入联系人" close={() => setPending(undefined)}>
-      <button className="secondary wide" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入</button>
+      {platforms.map(p => <button key={p} className="secondary wide" onClick={() => showImport(p)}><ChannelIcon platform={p} decorative/><span>从 {p} 批量导入</span></button>)}
       <h3 className="sub">自定义名册</h3>
       <p className="note">仅导入自己整理的 JSON 名册。不会解析整段聊天。每批最多 100 位，导入后默认停用所有渠道。</p>
       <a className="download" href={import.meta.env.BASE_URL + "contacts.example.json"} download>下载格式示例</a>
@@ -100,8 +109,8 @@ export default function Contacts({ state, edit, notify, initial, consumed, teleg
   </div>
 }
 
-function AllowMatching({ people, edit, close, notify }: {
-  people: Contact[]; edit: Edit; close: () => void; notify: (message: string) => void
+function AllowMatching({ people, platform, edit, close, notify }: {
+  people: Contact[]; platform: ImportPlatform; edit: Edit; close: () => void; notify: (message: string) => void
 }) {
   const [selected, select] = useState(new Set<Contact>())
   const [labels, setLabels] = useState('')
@@ -113,19 +122,20 @@ function AllowMatching({ people, edit, close, notify }: {
     saving(true)
     try {
       const ids = new Set([...selected].map(c => c.id))
-      await edit(s => allowTelegramMatching(s, ids, labels, consent))
+      await edit(s => allowImported(s, platform, ids, labels, consent))
       notify('已启用 ' + ids.size + ' 位朋友，分享前仍需确认')
       close()
     } catch (e) { fail((e as Error).message); saving(false) }
   }
   return <Sheet title="选择参与匹配的朋友" close={close}>
-    <p className="note">仅列出新导入且有 Telegram 账号的朋友。启用后可以推荐给你，发消息前仍需逐次确认。</p>
-    <TelegramChoices items={people} selected={selected} account={c => c.channels[0].account} disabled={busy}
+    <p className="note">仅列出新导入且有 {platform} {platform === 'X' ? '用户名' : '账号'}的朋友。启用后可以推荐给你，发消息前仍需逐次确认。</p>
+    <ImportChoices items={people} selected={selected} account={c => c.channels[0].account} disabled={busy}
+      address={platform === 'X' ? c => c.channels[0].x!.handle! : undefined}
       detail={c => c.interests.map(i => i.label).join('、') || '待补兴趣'} change={next => { select(next); agree(false); fail('') }}/>
     <label>补充共同兴趣<input value={labels} disabled={busy} maxLength={150} placeholder="如摄影、旅行，已有兴趣可留空"
       onChange={e => { setLabels(e.target.value); agree(false); fail('') }}/></label>
     <label className="check"><input type="checkbox" checked={consent} disabled={!selected.size || busy}
-      onChange={e => agree(e.target.checked)}/>我已核对所选账号并获准通过 Telegram 联系这些朋友</label>
+      onChange={e => agree(e.target.checked)}/>我已核对所选账号并获准通过 {platform} 联系这些朋友</label>
     <InlineError message={error}/>
     <button className="primary wide" onClick={commit} disabled={!consent || busy || !selected.size}>启用 {selected.size} 位参与匹配</button>
   </Sheet>
@@ -158,6 +168,11 @@ function Editor({ state, original, apply, close, error }: {
     {view === 'edit' && <>
       {original.channels.some(ch => ch.telegram) && !original.allowed &&
         <p className="note">从 Telegram 导入。请核对账号、补充兴趣并开启联系权限。仅有数字 ID 时还需填写用户名或国际号码。</p>}
+      {original.channels.map(ch => ch.x && <p className="note" key="x">
+        从 X 导入 · {ch.x.handle || '仅有数字 ID，请核对身份并填写名字'}。请确认账号、兴趣和联系权限。
+        {/^[1-9]\d{0,19}$/.test(ch.x.userId) && <a target="_blank" rel="noopener noreferrer"
+          href={'https://x.com/intent/user?user_id=' + ch.x.userId}>在 X 核对身份</a>}
+      </p>)}
       <div className="pair">{field('name', '名字', '联系人名字')}{field('nickname', '称呼', '草稿中怎么叫对方')}</div>
       <label>长期兴趣<input placeholder="认知科学、AI 与人、旅行" value={long} onChange={e => setLong(e.target.value)}/></label>
       {field('question', '喜欢讨论的问题', '例如 AI 如何影响独立思考')}
@@ -181,7 +196,8 @@ function Editor({ state, original, apply, close, error }: {
               const account = e.target.value
               const channels = c.channels.filter(ch => ch.platform !== p)
               const prior = original.channels.find(ch => ch.platform === p)
-              if (prior?.telegram && (!prior.account || !account || adapters[p].normalize(account) === prior.account)) {
+              if ((prior?.telegram && (!prior.account || !account || adapters[p].normalize(account) === prior.account)) ||
+                  (prior?.x && adapters[p].normalize(account) === prior.account)) {
                 channels.push({ ...prior, account, enabled: !!account && !!channel?.enabled })
               } else if (account) channels.push({ platform: p, account, enabled: channel?.enabled ?? true })
               patch({ channels, preferred: c.channels.length ? c.preferred : p })

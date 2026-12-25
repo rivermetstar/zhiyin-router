@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { allowTelegramMatching, newTelegramContact, readTelegramExport, previewTelegram, saveTelegram, telegramAddress, maxExportBytes } from '../src/platforms/telegram-import.ts'
+import { allowImported, newImported } from '../src/platforms/imported.ts'
+import { readTelegramExport, previewTelegram, saveTelegram, telegramAddress, maxExportBytes } from '../src/platforms/telegram-import.ts'
 import { createState, ideas } from '../src/data/demo.ts'
 import { saveContact, validateContact, blankContact, merge } from '../src/core/contacts.ts'
 import { analyze } from '../src/core/analyze.ts'
@@ -114,18 +115,18 @@ test('group setup accepts only new untouched accounts, requires consent and cann
   saveTelegram(state, entries, true)
   const [a, b, c] = state.contacts
   const group = new Set([a.id, c.id])
-  assert.equal(state.contacts.filter(newTelegramContact).length, 2)
-  assert.throws(() => allowTelegramMatching(state, group, '摄影', false), /确认权限/)
-  assert.throws(() => allowTelegramMatching(state, group, '', true), /兴趣/)
-  assert.throws(() => allowTelegramMatching(state, new Set([a.id, b.id]), '摄影', true), /变更/)
+  assert.equal(state.contacts.filter(c => newImported(c, 'Telegram')).length, 2)
+  assert.throws(() => allowImported(state, 'Telegram', group, '摄影', false), /确认权限/)
+  assert.throws(() => allowImported(state, 'Telegram', group, '', true), /兴趣/)
+  assert.throws(() => allowImported(state, 'Telegram', new Set([a.id, b.id]), '摄影', true), /变更/)
   assert.ok(state.contacts.every(person => !person.allowed))
-  allowTelegramMatching(state, group, '摄影', true)
+  allowImported(state, 'Telegram', group, '摄影', true)
   assert.deepEqual(state.contacts.map(c => c.allowed), [true, false, true])
   assert.equal(state.grants.length, 0)
   assert.ok(state.contacts.every(c => !c.familiar))
   saveContact(state, { ...state.contacts[0], allowed: false })
-  assert.equal(state.contacts.filter(newTelegramContact).length, 0)
-  assert.throws(() => allowTelegramMatching(state, group, '其他', true), /变更/)
+  assert.equal(state.contacts.filter(c => newImported(c, 'Telegram')).length, 0)
+  assert.throws(() => allowImported(state, 'Telegram', group, '其他', true), /变更/)
   assert.equal(state.contacts[0].allowed, false)
   assert.deepEqual(state.contacts[0].interests, [{ label: '摄影', level: '长期' }])
 })

@@ -11,6 +11,8 @@ DIGEST = "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
 PUBLIC = {"index.html", "_headers", "sw.js", "manifest.webmanifest", "THIRD_PARTY.txt",
           "contacts.example.json", "icon-512.png", "icon-192.png"}
 APP = ["scripts/serve.mjs", "scripts/configure-telegram.mjs", "server/local.ts", "server/review.ts",
+       "server/x.ts", "local-runtime/x.mjs",
+       "scripts/check-phone.mjs", "desktop/PhonePreview.cs", "server/duoshan.ts", "server/phone-host.ts", "src/core/notifications.ts",
        "server/telegram.ts", "local-runtime/telegram.mjs", "local-runtime/THIRD_PARTY.txt",
        "local-runtime/mtcute.wasm", "local-runtime/mtcute-simd.wasm",
        "desktop-notices/README.md", "desktop-notices/LGPL-3.0.txt", "desktop-notices/GPL-3.0.txt",

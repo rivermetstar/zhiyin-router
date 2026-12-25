@@ -1,7 +1,7 @@
 import { normalizeTelegram } from './adapters.ts'
 import { blankContact, parseInterests, validateContact } from '../core/contacts.ts'
 import { log } from '../core/actions.ts'
-import type { State, Contact } from '../core/types.ts'
+import type { State } from '../core/types.ts'
 
 export const maxExportBytes = 8 * 1024 * 1024
 export const maxTelegramContacts = 10_000
@@ -127,31 +127,4 @@ export function saveTelegram(state: State, selected: TelegramEntry[], consent: b
   }))
   state.contacts.push(...people)
   log(state, 'imported', { platform: 'Telegram', note: people.length + ' 位，默认停用' })
-}
-
-export function newTelegramContact(c: Contact) {
-  const channel = c.channels[0]
-  return !c.allowed && !c.familiar && c.channels.length === 1 && channel.platform === 'Telegram' &&
-    channel.telegram?.pending === true && !channel.enabled && !!channel.account
-}
-
-// Separate from import. Never revive someone previously disabled by hand,
-// a merged identity, a non-Telegram channel or an automatic grant.
-export function allowTelegramMatching(state: State, ids: Set<string>, labels: string, consent: boolean) {
-  if (state.scope !== 'personal' || !consent || !ids.size) throw Error('请选择获准联系的朋友并确认权限。')
-  const people = state.contacts.filter(c => ids.has(c.id) && newTelegramContact(c))
-  if (people.length !== ids.size || state.grants.some(g => ids.has(g.contactId))) throw Error('联系人或权限已变更，请重新选择。')
-  const added = parseInterests(labels, '', '')
-  const empty = { ...state, contacts: [] }
-  const updated = new Map(people.map(person => {
-    const channel = person.channels[0]
-    const interests = [...person.interests, ...added.filter(i => !person.interests.some(t => t.label === i.label))]
-    const next = validateContact(empty, {
-      ...person, allowed: true, interests,
-      channels: [{ ...channel, enabled: true, telegram: { userId: channel.telegram?.userId } }],
-    })
-    return [person.id, next]
-  }))
-  state.contacts = state.contacts.map(c => updated.get(c.id) ?? c)
-  log(state, 'changed', { platform: 'Telegram', note: people.length + ' 位开始参与匹配，发送仍需确认' })
 }

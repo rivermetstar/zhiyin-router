@@ -1,5 +1,5 @@
 import { PLATFORMS, DAY, unique, uid, type Interest, type State, type Contact, type Platform } from './types.ts'
-import { accountKey, adapters } from '../platforms/adapters.ts'
+import { sameAccount, adapters } from '../platforms/adapters.ts'
 
 export function blankContact(): Contact {
   return { name: '', id: uid(), nickname: '', interests: [], question: '', relation: '', shared: '',
@@ -20,8 +20,8 @@ export function parseInterests(long: string, short: string, negative: string, cu
 export function validateContact(state: State, raw: Contact): Contact {
   const c = { ...raw, name: raw.name.trim(), relation: raw.relation.trim() }
   if (!c.name || c.name.length > 30) throw Error('请填写 1–30 字的名字')
-  const pendingTelegram = !c.allowed && c.channels.some(ch => ch.platform === 'Telegram' && ch.telegram)
-  if (!pendingTelegram && !c.interests.some(t => t.level !== '不感兴趣') && !c.question.trim()) throw Error('请填写感兴趣的话题或喜欢讨论的问题')
+  const pendingImport = !c.allowed && c.channels.some(ch => ch.telegram || ch.x)
+  if (!pendingImport && !c.interests.some(t => t.level !== '不感兴趣') && !c.question.trim()) throw Error('请填写感兴趣的话题或喜欢讨论的问题')
   if (c.interests.length > 20 || c.interests.some(i => !i.label || i.label.length > 36)) throw Error('最多 20 个兴趣，每个不超过 36 字')
   if (!Number.isInteger(c.weeklyLimit) || c.weeklyLimit < 1 || c.weeklyLimit > 20) throw Error('每 7 天分享次数须在 1 到 20 之间')
   if (c.channels.length === 0) throw Error('请至少填写一个联系账号')
@@ -31,7 +31,10 @@ export function validateContact(state: State, raw: Contact): Contact {
     const account = adapters[ch.platform]?.normalize(ch.account.trim())
     if (!account) throw Error('请检查' + adapters[ch.platform].field + '的格式')
     const channel = { ...ch, account }
-    const found = state.contacts.find(p => p.id !== c.id && p.channels.some(k => accountKey(k) === accountKey(channel)))
+    if (ch.x && (ch.platform !== 'X' || ch.x.userId !== account ||
+        (ch.x.handle && (ch.x.handle[0] !== '@' || adapters.X.normalize(ch.x.handle) !== ch.x.handle)))) throw Error('请重新核对 X 账号')
+    if (ch.x && !ch.x.handle && ch.enabled && c.name === 'X · ' + account) throw Error('仅有 X 数字 ID，请先核对身份并填写名字')
+    const found = state.contacts.find(p => p.id !== c.id && p.channels.some(k => sameAccount(k, channel)))
     if (found) throw Error('该账号已属于' + found.name + '。请编辑原联系人，或在列表中合并身份。')
     return channel
   })
@@ -43,11 +46,15 @@ export function validateContact(state: State, raw: Contact): Contact {
 export function saveContact(state: State, raw: Contact) {
   const c = validateContact(state, raw)
   // An edited or merged contact is no longer a new, unreviewed import.
-  c.channels = c.channels.map(ch => ch.telegram?.pending ?
-    { ...ch, telegram: { userId: ch.telegram.userId } } : ch)
+  c.channels = c.channels.map(reviewedChannel)
   if (state.contacts.some(p => p.id === c.id)) state.contacts = state.contacts.map(p => p.id === c.id ? c : p)
   else state.contacts.push(c)
   state.grants = state.grants.filter(g => g.contactId !== c.id)
+}
+export function reviewedChannel(ch: Contact['channels'][number]): Contact['channels'][number] {
+  if (ch.telegram?.pending) return { ...ch, telegram: { userId: ch.telegram.userId } }
+  if (ch.x?.pending) return { ...ch, x: { userId: ch.x.userId, handle: ch.x.handle } }
+  return ch
 }
 export function merge(state: State, into: string, from: string) {
   const a = state.contacts.find(c => c.id === into)

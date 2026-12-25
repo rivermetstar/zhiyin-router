@@ -14,7 +14,7 @@ export function reviewInput(result: Results, state: State): Review {
   const scrub = (text: string) => {
     let value = text.replace(/(?:https?:\/\/|www\.)\S+|@[\w.]+|\d{6,}/giu, '…')
     for (const c of state.contacts) {
-      for (const name of [c.name, c.nickname, ...c.channels.map(ch => ch.account)]) {
+      for (const name of [c.name, c.nickname, ...c.channels.flatMap(ch => [ch.account, ch.x?.handle?.slice(1) ?? ''])]) {
         if (name.trim().length >= 2) value = value.replaceAll(name, '某人')
       }
     }

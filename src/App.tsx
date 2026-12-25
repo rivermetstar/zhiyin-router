@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronDown, CirclePause, CirclePlay, Link2, Send, Settings as Gear, Users } from 'lucide-react'
+import { CalendarDays, ChevronDown, CirclePause, CirclePlay, Inbox as InboxIcon, Link2, Send, Settings as Gear, Users } from 'lucide-react'
 import { analyze } from './core/analyze.ts'
+import { enqueue, parseShortcut, type QueuedIdea } from './core/inbox.ts'
 import { rank } from './core/rank.ts'
 import { LocalModels, useLocalJudge } from './ui/LocalModels.tsx'
 import type { ReviewChoice } from './ui/ReviewSheet.tsx'
@@ -22,8 +23,13 @@ import { deviceShare } from './platforms/device.ts'
 
 const Contacts = lazy(() => import('./ui/Contacts.tsx'))
 const TelegramImport = lazy(() => import('./ui/TelegramImport.tsx'))
-const navigation = [{ name: '分享', icon: Send }, { name: '联系人', icon: Users }, { name: '平台', icon: Link2 }, { name: '记录', icon: CalendarDays }] as const
-type Page = (typeof navigation)[number]['name'] | 'Telegram'
+const XImport = lazy(() => import('./ui/XImport.tsx'))
+const Inbox = lazy(() => import('./ui/Inbox.tsx'))
+const navigation = [{ name: '分享', icon: Send }, { name: '联系人', icon: Users }, { name: '平台', icon: Link2 },
+  { name: '收件箱', icon: InboxIcon }, { name: '记录', icon: CalendarDays }] as const
+type Page = (typeof navigation)[number]['name'] | 'Telegram' | 'X' | 'X 存档' | '多闪'
+const hashPages = new Map<string, Page>([['#telegram', 'Telegram'], ['#x', 'X'], ['#connect', '平台'],
+  ['#inbox', '收件箱'], ['#duoshan', '多闪'], ['#x-file', 'X 存档']])
 type Dialog = 'settings' | 'space' | 'mode' | undefined
 export type Edit = (mutate: (next: State) => void) => Promise<State>
 const broadcast = typeof BroadcastChannel === 'function' ? new BroadcastChannel('zhiyin-changes') : undefined
@@ -32,7 +38,11 @@ function message(e: unknown) { return e instanceof Error ? e.message : '操作�
 
 export default function App() {
   const [state, setState] = useState<State>()
-  const [page, setPage] = useState<Page>(location.hash === '#telegram' ? 'Telegram' : location.hash === '#connect' ? '平台' : '分享')
+  const [page, setPage] = useState<Page>(hashPages.get(location.hash) ?? (location.hash.startsWith('#share=') ? '收件箱' : '分享'))
+  const importing = page === 'Telegram' || page === 'X' || page === 'X 存档'
+  const inbox = page === '收件箱' || page === '多闪'
+  const [queue, updateQueue] = useState<QueuedIdea[]>([])
+  const carry = useRef<string | undefined>(undefined)
   const [dialog, setDialog] = useState<Dialog>()
   const [newChannel, setNewChannel] = useState<Channel>()
   const [text, setText] = useState('')
@@ -64,30 +74,45 @@ export default function App() {
     clearResults()
     if (to !== '联系人') setNewChannel(undefined)
     setPage(to)
-    history.replaceState(null, '', location.pathname + (to === '平台' ? '#connect' : to === 'Telegram' ? '#telegram' : ''))
+    const hash = [...hashPages].find(([, page]) => page === to)?.[0]
+    history.replaceState(null, '', location.pathname + (hash ?? ''))
     window.scrollTo(0, 0)
   }
   async function unlock(password?: string, creating?: boolean) {
     try {
       const next = await openSpace(password === undefined ? 'demo' : 'personal', password, creating)
       if (next.scope === 'demo') lock()
+      updateQueue(next.scope === 'personal' && carry.current ? enqueue([], carry.current) : [])
+      carry.current = undefined
       clearModels()
       judge.reset()
       if (next.scope === 'personal') clearResults()
       else resetInput()
       setState(next)
-      navigate(next.scope === 'personal' && page === 'Telegram' ? 'Telegram' :
+      navigate(importing || inbox ? page :
         next.scope === 'personal' && (page === '平台' || !next.contacts.length) ? '联系人' : '分享')
     } catch (e) { setError(message(e)) }
   }
   useEffect(() => {
+    if (!state) return
     const show = () => {
-      if (location.hash === '#connect') navigate('平台')
-      if (location.hash === '#telegram') navigate('Telegram')
+      if (location.hash.startsWith('#share=')) {
+        const request = location.hash
+        navigate('收件箱')
+        if (state.paused) { setError('已暂停，未接收这条内容。恢复后请重新分享。'); return }
+        try {
+          const value = parseShortcut(request)
+          if (value) updateQueue(enqueue(queue, value))
+        } catch (e) { setError(message(e)) }
+        return
+      }
+      const target = hashPages.get(location.hash)
+      if (target) navigate(target)
     }
+    if (location.hash.startsWith('#share=')) show()
     window.addEventListener('hashchange', show)
     return () => window.removeEventListener('hashchange', show)
-  }, [pending])
+  }, [pending, queue, state])
   useEffect(() => {
     openSpace('demo').then(setState).catch(() => setError('浏览器没有启用本地数据库，请允许网站存储后重试。'))
   }, [])
@@ -125,7 +150,7 @@ export default function App() {
     window.addEventListener('pointerdown', refresh)
     window.addEventListener('keydown', refresh)
     return () => { clearTimeout(timeout); window.removeEventListener('pointerdown', refresh); window.removeEventListener('keydown', refresh) }
-  }, [personal])
+  }, [personal, page])
   useEffect(() => {
     if (!broadcast) return
     const changed = async ({ data }: MessageEvent) => {
@@ -314,7 +339,8 @@ export default function App() {
   }
 
   const person = current.contacts.find(c => c.id === selected?.contactId)
-  const tab = page === 'Telegram' ? '联系人' : page
+  const tab = importing ? '联系人' : inbox ? '收件箱' : page
+  const ImportPage = page === 'Telegram' ? TelegramImport : XImport
   return <>
     <header className="top">
       <button className="wordmark" onClick={() => navigate('分享')}><img src={import.meta.env.BASE_URL + "art/plane.webp"} alt=""/>知音路由</button>
@@ -340,12 +366,24 @@ export default function App() {
           }}/> :
         <Compose {...{ state, text, media, setMedia, loadFile, submit, busy, error }} modes={() => setDialog('mode')} setText={s => { setText(s); setError('') }}/>)}
       {page === '联系人' && <Suspense fallback={<p>读取联系人…</p>}><Contacts key={scope + current.rev} state={state} edit={edit} notify={notify}
-        initial={newChannel} consumed={() => setNewChannel(undefined)} telegram={() => navigate('Telegram')}/></Suspense>}
-      {page === 'Telegram' && <Suspense fallback={<p>正在打开导入页…</p>}>
-        <TelegramImport key={scope + current.rev} state={state} edit={edit} unlock={() => setDialog('space')}
+        initial={newChannel} consumed={() => setNewChannel(undefined)} showImport={navigate}/></Suspense>}
+      {importing && <Suspense fallback={<p>正在打开导入页…</p>}>
+        <ImportPage key={page + scope + current.rev} state={state} edit={edit} startFile={page === 'X 存档'} unlock={() => setDialog('space')}
           finish={message => { navigate('联系人'); if (message) notify(message) }}/>
       </Suspense>}
-      {page === '平台' && <PlatformCheck paused={state.paused} shareText={text} attachment={media?.file} telegram={() => navigate('Telegram')} save={channel => {
+      {inbox && <Suspense fallback={<p>正在打开收件箱…</p>}>
+        <Inbox key={scope} state={state} queue={queue} update={updateQueue} phone={page === '多闪'}
+          switchTo={phone => navigate(phone ? '多闪' : '收件箱')}
+          unlock={idea => { carry.current = idea; setDialog('space') }} open={row => {
+            if (!row.ready || row.ready.rev !== current.rev || state.paused) return
+            navigate('分享')
+            setMedia(undefined)
+            setText(row.text)
+            setResult(row.ready.data)
+            updateQueue(items => items.filter(item => item.id !== row.id))
+          }}/>
+      </Suspense>}
+      {page === '平台' && <PlatformCheck paused={state.paused} shareText={text} attachment={media?.file} showImport={navigate} phone={() => navigate('多闪')} save={channel => {
         setNewChannel(channel)
         if (personal) navigate('联系人')
         else setDialog('space')
@@ -358,8 +396,8 @@ export default function App() {
     </main>
     {selected && result && person && !dialog && <ConfirmDraft analysis={result.analysis} match={selected} file={media?.file} {...{ state, person, commit, busy, error, retry }}
       close={() => { if (!busy) void respond('declined', selected) }}/>}
-    {dialog === 'space' && <SpaceSheet state={state} error={error} personalRequested={page === '平台' || (!personal && page === 'Telegram')}
-      close={() => { setDialog(undefined); setNewChannel(undefined); setError('') }} unlock={unlock}/>}
+    {dialog === 'space' && <SpaceSheet state={state} error={error} personalRequested={page === '平台' || (!personal && (importing || inbox))}
+      close={() => { carry.current = undefined; setDialog(undefined); setNewChannel(undefined); setError('') }} unlock={unlock}/>}
     {dialog === 'mode' && <ModeSheet state={state} change={mode} close={() => setDialog(undefined)}/>}
     {dialog === 'settings' && <Settings state={state} close={() => setDialog(undefined)} open={setDialog} pause={pause}
       modelControl={<LocalModels judge={judge}/>}

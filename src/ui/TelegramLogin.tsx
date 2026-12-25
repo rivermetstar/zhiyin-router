@@ -3,8 +3,8 @@ import { QrCode, LockKeyhole, ShieldCheck } from 'lucide-react'
 import type { TelegramStatus } from '../../server/telegram.ts'
 import type { TelegramRow } from '../platforms/telegram-import.ts'
 import { InlineError } from './primitives.tsx'
+import { onDesktop } from '../platforms/desktop.ts'
 
-export const onDesktop = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
 export const devicesNote = '请在 Telegram 的「设置 → 设备」中检查并结束本次 Zhiyin Router 登录。'
 
 export async function desktopEnabled() {

@@ -52,7 +52,7 @@ test('Telegram walkthrough does not require credentials, personal storage, infer
 test('personal import is encrypted, cancelable, deduplicated and disabled until approved. No external messages', async ({ page }) => {
   const outgoing: string[] = []
   page.on('request', r => {
-    if (!r.url().startsWith('http://127.0.0.1:4286/') || r.method() !== 'GET' || /1202555|7234315|review/.test(r.url())) outgoing.push(r.url())
+    if (!r.url().startsWith('http://127.0.0.1:4286/') || r.method() !== 'GET' || /1202555|7234315|\/api\/review/.test(r.url())) outgoing.push(r.url())
   })
   await page.goto('/#telegram')
   await press(page, '打开个人空间并导入').click()

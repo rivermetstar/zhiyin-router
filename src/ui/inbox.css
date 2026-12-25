@@ -1,0 +1,57 @@
+.inbox { max-width: 640px; margin-inline: auto; padding-bottom: 32px }
+.inbox h2 { font-size: 1.24em }
+.inbox .card { padding: clamp(20px,3vw,32px); font-size: min(17px,1rem) }
+.inbox .channel-tabs { margin-bottom: 24px }
+.inbox .channel-tabs button { border-radius: 11px; flex-basis: 50% }
+.inbox-title { display: flex; align-items: center; gap: 13px; margin-bottom: 24px }
+.inbox-title small { font-size: .85em; margin-top: 4px }
+.inbox-symbol { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 15px; background: #e6f1ff; color: #155adc }
+.inbox-symbol svg { width: 26px; height: 26px }
+.inbox h2 + .note { margin-block: 6px 12px }
+.inbox .draft { min-height: 115px; margin-top: 10px }
+.inbox-actions { display: grid; grid-template-columns: 1fr 1.12fr; gap: 12px; margin: 14px 0 }
+.inbox-actions button { min-width: 0; padding-inline: 5px }
+.inbox-hint { display: flex; gap: 2px 12px; flex-wrap: wrap; align-items: center; justify-content: space-between }
+.inbox-hint button { min-height: 42px }
+.inbox-list .inbox-hint button:last-child { margin-left: auto }
+.inbox-privacy { font-size: .86em; color: #50627e; margin-block: 6px 0; line-height: 1.65 }
+.inbox details { padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--line); font-size: .93em }
+.inbox summary { color: #23549c; line-height: 2; cursor: pointer; font-weight: 525 }
+.inbox code { display: block; padding: 10px; background: #edf5ff; border-radius: 10px; overflow-wrap: anywhere; user-select: all }
+.inbox select { margin-top: 8px }
+.inbox .tg-steps + .link-btn { margin: 8px 0 -4px }
+.inbox-list { margin-top: 23px }
+.inbox-list,.duo-notes { scroll-margin-block-start: 18px }
+.inbox-list .card { padding-block: 14px; margin: 13px 0 }
+.inbox-list .icon { color: var(--muted); margin-right: -8px; font-size: .83em }
+.inbox-list small { font-size: .87em }
+.queue-copy { display: -webkit-box; line-height: 1.7; white-space: pre-wrap; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
+.inbox-matches { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 12px 0 4px }
+.inbox-matches > span { display: inline-flex; gap: 5px; align-items: center; font-size: .89em; border-radius: 20px; padding: 4px 11px 4px 6px; background: #eff5ff }
+.inbox-matches .brand-icon { width: 22px; height: 22px; font-size: 14px }
+.duo-notes { margin-top: 18px }
+.duo-notes article { margin-top: 10px; background: #f3f7fd; padding: 12px 16px; border-radius: 13px }
+.duo-notes article span { background: #e1edfe; border-radius: 7px; color: #1452ab; padding: 3px 8px; font-size: .81em; flex: none }
+.duo-notes article p { color: #344967; line-height: 1.55; margin: 6px 0 1px; font-size: .94em }
+.connection-state { display: flex; align-items: center; gap: 10px; padding: 15px; border-radius: 13px; background: #e8f7f3; color: #0c675a; font-weight: 560 }
+.phone-background { justify-content: space-between; flex-wrap: wrap; font-size: .9em; margin-bottom: 20px; padding: 6px 12px }
+.phone-background .link-btn { color: #0b6257 }
+@media (max-width:740px) {
+  .inbox .card { padding: 18px 16px 15px }
+  .inbox h2 { font-size: 18px }
+  .inbox .channel-tabs { margin-bottom: 20px }
+  .inbox-title { gap: 10px; margin-bottom: 20px }
+  .inbox-symbol { width: 40px; height: 40px; border-radius: 12px }
+  .inbox-title small { font-size: 12px }
+  .inbox-list .card { padding-block: 8px }
+  .inbox .wide { white-space: normal }
+  .inbox-actions { gap: 8px }
+  .inbox-actions button { font-size: 15px; gap: 5px }
+  .inbox .link-btn { font-size: 14px }
+}
+@media (max-width:360px) {
+  .inbox .card { padding-inline: 12px }
+  .inbox .channel-tabs button { gap: 3px; padding: 0 }
+  .inbox-actions button { font-size: 14px }
+  .inbox-actions button svg { display: none }
+}

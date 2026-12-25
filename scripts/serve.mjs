@@ -6,8 +6,10 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { pipeline } from 'node:stream/promises'
 import { resolve, extname, sep } from 'node:path'
-import { localService } from '../server/local.ts'
+import { localApi } from '../server/local.ts'
 import { telegramService } from '../server/telegram.ts'
+import { xService } from '../server/x.ts'
+import { phoneService } from '../server/duoshan.ts'
 
 const port = Number(process.env.ZHIYIN_PORT ?? 4280)
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid port')
@@ -25,8 +27,7 @@ const policies = Object.fromEntries((await readFile(publicDir + '_headers', 'utf
     const colon = line.indexOf(':')
     return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()]
   }))
-let service
-localService().configureServer({ middlewares: { use: handler => { service = handler } } })
+const service = localApi()
 const server = createServer(async (req, res) => {
   for (const [k,v] of Object.entries(policies)) res.setHeader(k, v)
   try {
@@ -61,19 +62,41 @@ const server = createServer(async (req, res) => {
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => {
   server.close()
-  await telegramService.stop()
+  await Promise.all([telegramService.stop(), xService.stop(), phoneService.stop()])
   process.exit(0)
 })
 server.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? '端口已被使用。若已启动知音路由，请直接访问 ' + url : '本地启动失败')
   process.exitCode = 1
 })
-server.listen(port, '127.0.0.1', () => {
-  console.log('知音路由 · 仅在本机运行 ' + url)
-  console.log('保持此窗口打开，按 Ctrl+C 停止。')
-  if (process.argv.includes('--open')) {
-    const cmd = process.platform === 'win32' ? 'rundll32.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open'
-    const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', url] : [url]
-    spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
-  }
-})
+const launch = process.argv.includes('--open')
+function openWindow() {
+  const cmd = process.platform === 'win32' ? 'rundll32.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open'
+  const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', url] : [url]
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+}
+async function alreadyRunning() {
+  // Double-clicking a launcher should reuse a running local copy. Don't open
+  // an unrelated process or follow a redirect from an occupied port.
+  const options = { signal: AbortSignal.timeout(1600), redirect: 'error', credentials: 'omit' }
+  try {
+    const manifest = await fetch(url + 'manifest.webmanifest', options)
+    const bytes = Number(manifest.headers.get('content-length'))
+    if (!manifest.ok || !Number.isInteger(bytes) || bytes < 1 || bytes >= 8192 ||
+        !manifest.headers.get('content-type')?.startsWith('application/manifest+json')) return false
+    const data = await manifest.json()
+    if (data.name !== '知音路由' || data.scope !== './') return false
+    const status = await fetch(url + 'api/duoshan/status', options)
+    return status.ok && typeof (await status.json()).windows === 'boolean'
+  } catch { return false }
+}
+if (launch && await alreadyRunning()) {
+  console.log('知音路由已在本机运行 ' + url)
+  openWindow()
+} else {
+  server.listen(port, '127.0.0.1', () => {
+    console.log('知音路由 · 仅在本机运行 ' + url)
+    console.log('保持此窗口打开，按 Ctrl+C 停止。')
+    if (launch) openWindow()
+  })
+}

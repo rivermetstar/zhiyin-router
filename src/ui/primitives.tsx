@@ -39,8 +39,8 @@ export function Avatar({ contact }: { contact: Contact }) {
     <span aria-hidden="true" className="avatar letter">{Array.from(contact.name)[0]}</span>
 }
 
-export function ChannelIcon({ platform }: { platform: Platform }) {
-  return <span className={'brand-icon p-' + platform} aria-label={platform} title={platform} role="img">
+export function ChannelIcon({ platform, decorative }: { platform: Platform; decorative?: boolean }) {
+  return <span className={'brand-icon p-' + platform} aria-hidden={decorative} aria-label={decorative ? undefined : platform} title={platform} role="img">
     {platform === 'Telegram' ? <svg viewBox="0 0 24 24"><path fill="white" d="M4 11.2 19 5.3c1.3-.5 1.7.2 1.4 1.7l-2.5 12c-.2 1.1-.9 1.2-1.7.6l-5.1-3.9-2.5 2.4-.4-4L17 8.2 7 13.1l-3-.9q-1-.4 0-1"/></svg>
       : platform === 'WhatsApp' ? <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.65"><path d="M5.1 16.5A8 8 0 1 1 8 19l-4.4 1.3z"/><path fill="white" stroke="none" d="M7.6 8.5c.5-1.3 1.8-1.8 2.4-.9l1 2.3c.3.9-1.4 1.1-1 1.9.6 1.1 1.5 2 2.6 2.4.8.4 1.3-1.3 2-1l2.1 1c1.5.8-.3 2.8-1.6 2.8-3.4 0-8.5-5.3-7.5-8.5"/></svg>
         : platform === 'X' ? '𝕏' : platform.slice(0, 1)}

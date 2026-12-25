@@ -1,0 +1,30 @@
+.x-import .tg-title .brand-icon { background: #101623; font-size: 30px }
+.x-import .channel-tabs { margin-bottom: 22px }
+.x-import .channel-tabs button { border-radius: 11px }
+.x-import .tg-people small { overflow-wrap: anywhere }
+.x-import .tg-people b { overflow-wrap: anywhere }
+.x-import .tg-people b > small { display: block; font-size: .79em }
+.x-import a.primary { display: flex; justify-content: center; align-items: center; gap: 7px; text-decoration: none }
+.x-local,.x-permission,.x-account { display: flex; gap: 10px; align-items: flex-start; background: #eff6ff; border-radius: 14px; padding: 16px; margin-bottom: 22px; color: #233e68 }
+.x-local > svg,.x-account > svg,.x-permission > svg { width: 21px; height: 21px; color: #135adb; flex: none; margin-top: 2px }
+.x-local p { font-size: .89em; line-height: 1.65; margin: 3px 0 7px }
+.x-links { display: flex; gap: 5px 16px; align-items: center; flex-wrap: wrap }
+.x-links a { display: inline-flex; gap: 4px; align-items: center; font-size: .88em; font-weight: 560; min-height: 34px }
+.x-links svg { width: 16px; height: 16px }
+.x-permission { margin: 16px auto; font-size: .88em; line-height: 1.6 }
+.x-account > svg { color: #138167 }
+.x-pending .check { margin-top: 12px }
+@media (max-width:740px) {
+  .x-import .tg-title .brand-icon { font-size: 25px }
+  .x-import .tg-title small { font-size: 12px; line-height: 1.55 }
+  .x-local,.x-permission { padding: 13px 12px; gap: 8px; margin-bottom: 17px }
+  .x-import .channel-tabs { margin-bottom: 18px }
+  .x-links { gap: 4px 12px }
+  .x-local > svg { display: none }
+  .x-import .tg-people label { flex-wrap: wrap; column-gap: 6px }
+  .x-import .tg-people label > small { max-width: 46% }
+}
+.x-out { background: #f5f9ff; border: 1px solid var(--line); padding: 14px; border-radius: 12px; margin-top: 16px }
+.x-out summary { font-size: .94em; color: #1555c8; cursor: pointer }
+.x-out summary svg { width: 18px; vertical-align: middle; margin-right: 6px }
+@media (pointer:coarse) { .x-links a.x-loopback { display: none } }

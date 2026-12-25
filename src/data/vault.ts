@@ -1,3 +1,4 @@
+import { derive } from './keys.ts'
 import { openDB } from 'idb'
 import { createState } from './demo.ts'
 import type { Scope, State } from '../core/types.ts'
@@ -9,12 +10,6 @@ let session: { key: CryptoKey; salt: Uint8Array<ArrayBuffer> } | undefined
 const enc = new TextEncoder()
 const aad = enc.encode('zhiyin.personal.v1')
 
-async function derive(password: string, salt: Uint8Array<ArrayBuffer>) {
-  const raw = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
-    raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
-  return { key, salt }
-}
 function lock() { session = undefined }
 async function seal(state: State): Promise<Box> {
   if (!session) throw Error('资料已锁定')

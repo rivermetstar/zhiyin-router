@@ -116,13 +116,14 @@ export function ConfirmDraft({ state, person, match, analysis, close, commit, er
   const options = person.channels.filter(c => c.enabled).map(c => c.platform)
   return <Sheet title={chat ? '模拟聊天' : '确认草稿'} close={close}>
     <div className="recipient"><Avatar contact={person}/><div><h3>{person.name}</h3>
-      {!demo && <small>{account.account}</small>}</div>{chat && <ChannelIcon platform={platform}/>}</div>
+      {!demo && <small dir="ltr">{account.x?.handle && account.x.handle + ' · '}{account.account}</small>}</div>{chat && <ChannelIcon platform={platform}/>}</div>
     {!chat && <div className="select-channel"><ChannelIcon platform={platform}/>
       <Select label="发送渠道" options={options} value={platform} change={p => { setPlatform(p); setReviewed(false) }}/>
     </div>}
     {chat && <div className="chat-empty">这是与{person.name}的模拟对话</div>}
     <textarea ref={box} maxLength={3600} className="draft" aria-label="消息草稿" value={draft} onChange={e => changeDraft(e.target.value)}/>
-    <p className="note with-icon"><ShieldCheck/>{demo ? '模拟聊天，不会发送真实消息' : adapters[platform].description}</p>
+    <p className="note with-icon"><ShieldCheck/>{demo ? '模拟聊天，不会发送真实消息' :
+      x === 'compose' ? '将用数字 ID 尝试打开私信。请核对收件人。若未打开，可在 X 中搜索对方，再粘贴草稿。' : adapters[platform].description}</p>
     {analysis.hasFile && <p className="note">打开聊天时只带文字。请手动添加原文件，或查看下方的系统分享选项。</p>}
     {risk.length > 0 && <label className="check caution"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)}/>
       {risk.join('、')}。我已核对收件人和内容。</label>}

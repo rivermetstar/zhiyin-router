@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Check, ChevronRight, Lock, PauseCircle, PlayCircle, ShieldCheck } from 'lucide-react'
 import { MODES, type Mode, type State } from '../core/types.ts'
 import { hasVault } from '../data/vault.ts'
+import { version } from '../../package.json'
+import { onDesktop } from '../platforms/desktop.ts'
 import { InlineError, Sheet } from './primitives.tsx'
 
 export function SpaceSheet({ state, close, unlock, error, personalRequested }: {
@@ -60,7 +62,8 @@ export function Settings({ state, open, pause, close, erase, modelControl }: {
     {modelControl}
     <p className="note">不保存原始消息与媒体。操作记录保留话题、时间、反馈和用于去重的摘要。暂停不会撤回已在其他应用打开的草稿。</p>
     {!removing ? <button className="danger text-btn" onClick={() => setRemoving(true)}>{state.scope === 'demo' ? '重置虚拟体验' : '删除本机个人资料'}</button> :
-      <div className="confirm-danger"><p>当前空间的联系人和记录都会被清除，操作无法恢复。</p>
+      <div className="confirm-danger"><p>当前空间的联系人、暂存名单和记录都会被清除，操作无法恢复。</p>
         <div className="pair"><button className="secondary" onClick={() => setRemoving(false)}>取消</button><button className="danger secondary" onClick={erase}>确认清除</button></div></div>}
+    <small>知音路由 {version} · {onDesktop ? '本机桌面版' : '网页版'} · 资料仅保存在当前浏览器</small>
   </Sheet>
 }

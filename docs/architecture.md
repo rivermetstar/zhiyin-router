@@ -6,6 +6,11 @@
 
 ```mermaid
 flowchart TD
+    Q["我的分享和快捷指令"] --> R["窗口内待确认队列"] --> B
+    S["X 关注或 Telegram 联系人"] --> T["加密暂存或导入后保持停用"]
+    T -->|另行确认可联系| D
+    U["本人配对的 iPhone"] --> V["Windows 核对多闪应用标识"]
+    V --> W["预览过滤、限时整理、清空"]
     A["输入文字、网址、图片或视频"] --> B["浏览器内分析与风险标记"]
     B --> C["暂停、权限、排除、频率、重复过滤"]
     D["本机加密联系人与操作记录"] --> C
@@ -31,13 +36,19 @@ flowchart TD
 - React 组件管理输入、联系人表单、用户确认与记录。浏览器 Web Worker 由 ONNX Runtime 执行模型，不阻塞界面。Service Worker 只缓存白名单公共资源。支持 Web Share Target 的已安装浏览器可把外部内容以 POST 交给它。收到的内容用一次性随机标识投递，内存最多三份，超过 60 秒拒绝领取，领取即删，进程被回收时会丢失。页面不把正文带到 URL 中。
 - 桌面包启动一个只监听 127.0.0.1 的本机进程。只有用户在复核页单次确认后，该进程才能把所示摘要传给 DeepSeek。没有凭据时界面仅提供手动方案。手机不需要启动或连接这台电脑。
 
+- [X 导入](x.md)在浏览器中按目录提取 ZIP 的关注文件，只做严格数据解析。可选的桌面端 OAuth 使用 PKCE、临时随机状态、一次性会话、HttpOnly 浏览器 Cookie 和精确回调路径。应用只暴露结构固定的操作。Upload-Post 本身授权范围更宽，必须单独明示。
+- [收件箱](duoshan.md)分两路。主动输入用本机分析与待确认队列。接收多闪时，Windows 辅助程序通过匿名管道接收本人选定的设备标识，二次确认配对，先查通知所属应用，再提取多闪预览。无网络监听、无自动配对。窗口不能从浏览器读取其他 App 的历史消息。
+
 ## 数据结构
 
 实际定义见 [types.ts](../src/core/types.ts)、[vault.ts](../src/data/vault.ts)。每个浏览器来源使用一个 IndexedDB 数据库。一个事务整体替换一份空间快照，适合个人规模的名册。
 
 | 实体 | 字段与约束 |
 |---|---|
-| State | scope 区分 demo 和 personal，rev 是写入版本，salt 用于内容去重，另有 contacts、events、grants、paused、mode |
+| State | scope 区分 demo 和 personal，rev 是写入版本，salt 用于内容去重，另有 contacts、events、grants、paused、mode 和可选 xPending |
+| X 暂存 | rows 为去重后的 id、可选 username、name，created 为时间。与个人空间一同加密。确认导入后仅移出本次保存的行 |
+| QueuedIdea | 随机 id、text、time、可选 ready。最多 12 条，仅当前窗口。重新使用前比对个人空间版本，在线索变化后重新生成建议 |
+| Notice | 随机 id、time、sender、summary、group。入站通知没有联系人 ID 和渠道，永不进入分发或长期存储。最近 15 分钟 30 条 |
 | Contact | 随机 id、name、nickname、relation、shared、question。记录交流意图、形式、深度、每七天上限和是否已核实身份。allowed 控制整个联系人 |
 | Interest | label 与 level。长期、近期、不感兴趣分开。近期默认 14 天并记录 until。排除项优先 |
 | Channel | platform、规范化 account、enabled。一个人每个平台一个账号，另设 preferred。X 数字 ID 全程保留为字符串。相同平台账号不可重复 |
@@ -84,6 +95,18 @@ flowchart TD
 | POST /api/telegram/poll | 以上同源和请求头限制同样适用。请求体携带本次 id，返回临时二维码、待确认账号尾号或状态，不返回会话凭证。所有连接响应禁用缓存 |
 | POST /api/telegram/read | 要求 id、确认阶段和独立的 consent。只执行一次读取，清理临时客户端，返回候选资料和是否需要检查设备。读取超时 20 秒 |
 | POST /api/telegram/cancel | 传 id。中止登录或丢弃读取中的结果，尝试退出并释放内存。退出未确认时提醒用户到 Telegram 设备管理中检查。关闭页面、切换空间或超时亦触发清理 |
+| GET /api/x/status | 返回 uploadpost 与 direct 布尔值。无凭据 |
+| POST /api/x/start | 本机同源 JSON，X-Zhiyin-Action 取 x-import。确认范围后指定 uploadpost 或 direct。返回临时 id 与白名单授权链接 |
+| GET /api/x/callback/{mode} | 仅接受绑定发起浏览器和当前 state 的回调。核对授权用户，重定向到无参数结果页，不在回调读取关注名单 |
+| POST /api/x/poll | 传 id。等待授权、核对已连接账号、显示仅读取计数的进度或已脱敏错误 |
+| POST /api/x/read | 传 id、index、consent 和 limit。普通一次读取最多 100 条。仅 Upload-Post 支持 limit 为 all 且 confirmAll 为真时翻页。返回名单、来源、可用的费用估计、终止原因和撤权提示。无私信、无发帖 |
+| POST /api/x/cancel | 传 id 取消，忽略晚到结果，请求撤销令牌 |
+| GET /api/duoshan/status | 只检查是否具备桌面主机环境，不扫描蓝牙 |
+| POST /api/duoshan/check | 本机同源 JSON，X-Zhiyin-Action 取 phone-preview。编译接收器，运行虚拟自测并检查本机 BLE 能力 |
+| POST /api/duoshan/list | 单独确认 consent 后返回随机 id 和已配对设备名称与临时索引。系统设备标识留在本机服务内存 |
+| POST /api/duoshan/open | 传 id、index、source 固定为 duoshan，另需 consent。只连接刚刚选择的已配对设备，一次一个 |
+| POST /api/duoshan/poll | 传 id。持续订阅期间约 2.5 秒一次，返回状态和已过滤预览。无心跳约 85 秒释放，连接中不会无限续期 |
+| POST /api/duoshan/clear 与 /stop | 传 id。前者清空预览，后者同时停止原生进程。退出应用也清理连接 |
 | POST /api/review | 本机同源、JSON、X-Zhiyin-Consent 取 once，最多 12000 字节，每进程每分钟最多 8 次。请求只含 idea、intent 和 1–3 个匿名候选的 topics、question、preferences。响应为 focus 与 ranking，每项为 index、reason、opener。400 无效输入、403 缺授权、413 过大、429 限额、502 远程失败、503 没配置。没有自动重试 |
 | POST /receive | 安装后的 Service Worker 接收 multipart 分享，字段为 title、text、url、media。仅在受控的浏览器导航中处理，无公网聊天上传端点 |
 
