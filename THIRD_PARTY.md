@@ -12,6 +12,7 @@
 | [React](https://github.com/facebook/react)、[idb](https://github.com/jakearchibald/idb)、[libphonenumber-js](https://github.com/catamphetamine/libphonenumber-js)、[noble-hashes](https://github.com/paulmillr/noble-hashes) | 界面、IndexedDB、电话解析和本机文件摘要。MIT、ISC 等，含电话号码元数据声明 |
 | [Noto Sans SC](https://fontsource.org/fonts/noto-sans-sc)、[Lucide](https://github.com/lucide-icons/lucide) | 本地中文字体 SIL OFL 1.1，组件图标 ISC 和 MIT 声明 |
 | [Node.js](https://nodejs.org/) | 仅 Windows x64 便携包附带官方 Node 可执行文件和完整的 Node 许可声明 |
+| [mtcute](https://github.com/mtcute/mtcute)、[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 仅桌面端使用。主库为 MIT，独立 WASM 中含源自 TgCrypto 的 LGPL-3.0 组件。[对应源码和第三方许可](desktop-notices/README.md)随桌面版附送，脚本其余依赖的许可见桌面包 local-runtime/THIRD_PARTY.txt |
 | [Chat XDK](https://github.com/xdevplatform/chat-xdk) | 仅离线互操作测试使用，不随前端和桌面包分发。构建和测试用的其余依赖以 package-lock.json 为准 |
 
 模型地址和字节校验值见 [scripts/models.mjs](scripts/models.mjs)。生产构建从固定依赖和 licenses 目录收集完整声明，网站或本地启动后可打开 [THIRD_PARTY.txt](https://www.quicktestapp.com/THIRD_PARTY.txt) 查阅。

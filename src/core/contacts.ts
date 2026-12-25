@@ -20,12 +20,14 @@ export function parseInterests(long: string, short: string, negative: string, cu
 export function validateContact(state: State, raw: Contact): Contact {
   const c = { ...raw, name: raw.name.trim(), relation: raw.relation.trim() }
   if (!c.name || c.name.length > 30) throw Error('请填写 1–30 字的名字')
-  if (!c.interests.some(t => t.level !== '不感兴趣') && !c.question.trim()) throw Error('请填写感兴趣的话题或喜欢讨论的问题')
+  const pendingTelegram = !c.allowed && c.channels.some(ch => ch.platform === 'Telegram' && ch.telegram)
+  if (!pendingTelegram && !c.interests.some(t => t.level !== '不感兴趣') && !c.question.trim()) throw Error('请填写感兴趣的话题或喜欢讨论的问题')
   if (c.interests.length > 20 || c.interests.some(i => !i.label || i.label.length > 36)) throw Error('最多 20 个兴趣，每个不超过 36 字')
   if (!Number.isInteger(c.weeklyLimit) || c.weeklyLimit < 1 || c.weeklyLimit > 20) throw Error('每 7 天分享次数须在 1 到 20 之间')
   if (c.channels.length === 0) throw Error('请至少填写一个联系账号')
   if (unique(c.channels.map(x => x.platform)).length !== c.channels.length) throw Error('同平台只保留一个账号')
   c.channels = c.channels.map(ch => {
+    if (ch.platform === 'Telegram' && ch.telegram?.userId && !ch.account && !ch.enabled) return ch
     const account = adapters[ch.platform]?.normalize(ch.account.trim())
     if (!account) throw Error('请检查' + adapters[ch.platform].field + '的格式')
     const channel = { ...ch, account }
@@ -40,6 +42,9 @@ export function validateContact(state: State, raw: Contact): Contact {
 }
 export function saveContact(state: State, raw: Contact) {
   const c = validateContact(state, raw)
+  // An edited or merged contact is no longer a new, unreviewed import.
+  c.channels = c.channels.map(ch => ch.telegram?.pending ?
+    { ...ch, telegram: { userId: ch.telegram.userId } } : ch)
   if (state.contacts.some(p => p.id === c.id)) state.contacts = state.contacts.map(p => p.id === c.id ? c : p)
   else state.contacts.push(c)
   state.grants = state.grants.filter(g => g.contactId !== c.id)

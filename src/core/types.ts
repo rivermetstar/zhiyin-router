@@ -10,7 +10,13 @@ export const DEPTHS = ['轻松', '深入', '都可以'] as const
 export type Depth = (typeof DEPTHS)[number]
 export type Scope = 'demo' | 'personal'
 
-export type Channel = { platform: Platform; account: string; enabled: boolean }
+export type Channel = {
+  platform: Platform
+  account: string
+  enabled: boolean
+  // Only for contacts imported from Telegram. An ID is not a routable phone number.
+  telegram?: { userId?: string; pending?: true }
+}
 export interface Interest {
   label: string
   level: '长期' | '近期' | '不感兴趣'

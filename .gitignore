@@ -18,3 +18,9 @@ playwright-report/
 *.local
 *.log
 models-private/
+local-runtime/
+*.session*
+telegram.json
+result.json
+ChatExport_*/
+DataExport_*/

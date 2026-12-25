@@ -2,9 +2,16 @@
 
 给一句想法找愿意聊的人。先在设备上看推荐、理由和草稿，再选一位朋友，在自己的聊天应用里确认发送。
 
-[打开网页版](https://www.quicktestapp.com/) · [先试 Telegram、X 和 WhatsApp](https://www.quicktestapp.com/#connect) · [下载桌面版](https://github.com/rivermetstar/zhiyin-router/releases/latest)
+[打开网页版](https://www.quicktestapp.com/) · [导入 Telegram 联系人](https://www.quicktestapp.com/#telegram) · [先试 Telegram、X 和 WhatsApp](https://www.quicktestapp.com/#connect) · [下载桌面版](https://github.com/rivermetstar/zhiyin-router/releases/latest)
 
 **手机直接用浏览器打开。无需注册知音路由、申请开发者账号、填写 API 密钥或自备服务器。** 打开聊天需要相应平台的普通账号。试连页只加载界面，进入分享页后才准备本地模型。
+
+## 批量导入 Telegram
+
+- [用示例预览](https://www.quicktestapp.com/#telegram)，可以试选、搜索和查看去重结果，不会保存到自己的名册。
+- 电脑上的 Telegram Desktop 进入「设置 → 高级 → 导出 Telegram 数据」。只选「联系人列表」和「机器可读 JSON」。在导入页解锁本机个人空间，选择 `result.json`，核对并加密保存。手机也能选这个文件。
+- 在「联系人」中为一组新朋友设置兴趣和联系权限。默认全部停用，每次实际发送仍由你在 Telegram 内确认。
+- 已配置的桌面版可临时扫码登录，核对账号并确认后读取联系人，然后请求退出。扫码会授权完整的用户设备会话。需要发行方登记自己的 Telegram 应用并在本机配置一次。公开下载包不含凭据，网页版只支持文件导入。详见[扫码范围、设置与撤销](docs/telegram.md)。
 
 ## 一分钟试用
 
@@ -47,7 +54,7 @@
 
 ## 隐私
 
-个人资料存在浏览器内的加密空间。刷新或空闲 15 分钟后重新解锁。口令无法找回，清理网站数据可能丢失资料。虚拟空间用于演练，请勿用来存放真实资料。导入只接受[联系人样例](public/contacts.example.json)的字段，不导入聊天记录。操作记录不保存消息正文或原文件。
+个人资料存在浏览器内的加密空间。刷新或空闲 15 分钟后重新解锁。口令无法找回，清理网站数据可能丢失资料。虚拟空间用于演练，请勿用来存放真实资料。文件导入支持[自定义名册](public/contacts.example.json)和 [Telegram 联系人 JSON](docs/telegram.md)。不导入聊天记录。操作记录不保存消息正文、原文件、登录二维码或联系人号码。
 
 跳转时目标平台会收到相应账号，开启预填时正文还会进入网址。网址可能留在历史里。敏感内容会要求核对并关闭预填，自动检测可能漏掉隐私，使用前仍应自己检查。剪贴板和系统分享的内容由设备管理。点击暂停只阻止本空间后续分发，已打开的聊天不会被撤回。
 

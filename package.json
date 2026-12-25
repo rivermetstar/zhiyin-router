@@ -1,22 +1,24 @@
 {
   "name": "zhiyin-social-router",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "node scripts/telegram-bundle.mjs && vite --host 127.0.0.1",
     "prepare:models": "node scripts/models.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && npm run prepare:models && vite build && node scripts/notices.mjs && node scripts/offline.mjs",
+    "build": "npm run typecheck && npm run prepare:models && node scripts/telegram-bundle.mjs && vite build && node scripts/notices.mjs && node scripts/offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "check:sources": "node scripts/sources.mjs",
     "deploy": "npm run build && cf deploy dist",
-    "check:xdk": "node scripts/check-xdk.mjs"
+    "check:xdk": "node scripts/check-xdk.mjs",
+    "configure:telegram": "node scripts/configure-telegram.mjs",
+    "check:telegram": "node scripts/telegram-bundle.mjs && node scripts/check-telegram.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "5.3.2",
@@ -33,6 +35,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@mtcute/core": "0.32.9",
+    "@mtcute/node": "0.32.9",
+    "@mtcute/wasm": "0.32.9",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
@@ -40,8 +45,15 @@
     "@vitejs/plugin-react": "6.4.0",
     "@xdevplatform/chat-xdk-server": "0.8.4",
     "cf": "1.4.0",
+    "esbuild": "0.28.2",
+    "qrcode-generator": "2.0.4",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "@mtcute/html-parser": {
+      "htmlparser2": "12.0.0"
+    }
+  }
 }

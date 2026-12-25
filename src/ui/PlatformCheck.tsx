@@ -12,8 +12,8 @@ import { PhonePicker } from './PhonePicker.tsx'
 const sample = '知音路由草稿测试，看到这句话就可以关闭聊天。'
 const options: QuickPlatform[] = ['Telegram', 'X', 'WhatsApp']
 
-export function PlatformCheck({ paused, shareText, attachment, save }: {
-  paused: boolean; shareText: string; attachment?: File; save: (channel?: Channel) => void
+export function PlatformCheck({ paused, shareText, attachment, save, telegram }: {
+  paused: boolean; shareText: string; attachment?: File; save: (channel?: Channel) => void; telegram: () => void
 }) {
   const [platform, set] = useState<QuickPlatform>('Telegram')
   const [accounts, setAccounts] = useState({ Telegram: '', X: '', WhatsApp: '' })
@@ -105,6 +105,7 @@ export function PlatformCheck({ paused, shareText, attachment, save }: {
                 '已由你确认跳转正常。要参与日常匹配，请把朋友的账号添加到加密联系人里。'
         }</p>}
       </div>}
+      {tg && <button className="secondary wide" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入联系人</button>}
       <details className="channel-help">
         <summary>{tg ? '朋友没有 Telegram 用户名怎么办？' : prefillable ? 'WhatsApp 需要商业账号吗？' : '怎样直接打开 X 一对一会话？'}<ChevronDown/></summary>
         <p className="note">{tg ? '留空就可以在 Telegram 里选人。也可以使用对方同意提供的国际号码，如 +1 开头的号码。可否找到取决于对方的隐私设置。' :

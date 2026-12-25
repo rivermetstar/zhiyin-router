@@ -6,6 +6,11 @@ import { fileURLToPath } from 'node:url'
 const sources = [
   ['浏览器联系人选择器', 'https://developer.chrome.com/docs/capabilities/web-apis/contact-picker', 'navigator.contacts|contacts.select|properties|top.level|secure context'],
   ['Telegram 分享', 'https://core.telegram.org/api/links.md', 'draft_text|msg_url|share/url|phone_number'],
+  ['Telegram 网页登录范围', 'https://core.telegram.org/bots/telegram-login', 'scope|profile|phone_number|contact|bot_access'],
+  ['Telegram 通讯录权限', 'https://core.telegram.org/method/contacts.getContacts', 'only users|contacts|hash|authorization'],
+  ['Telegram 设备扫码', 'https://core.telegram.org/api/qr-login', 'loginToken|expire|Migrate|exportLoginToken'],
+  ['Telegram 应用登记', 'https://core.telegram.org/api/obtaining_api_id', 'api.id|api.hash|testing|flood'],
+  ['Telegram API 条款', 'https://core.telegram.org/api/terms', 'consent|AI |privacy|api_id|third.party'],
   ['Telegram Bot API', 'https://core.telegram.org/bots/api.md', 'private chats|business connection|direct messages|botinvite|sendMessage|guest mode'],
   ['Telegram AI 条款', 'https://telegram.org/tos/content-licensing', 'artificial intelligence|AI |licens|consent'],
   ['X Chat 迁移', 'https://docs.x.com/xchat/migrate-from-legacy-dms.md', 'deadline|connected-app|scope|retire|limit'],
@@ -21,7 +26,7 @@ const sources = [
   ['微信 JS-SDK', 'https://developers.weixin.qq.com/doc/service/guide/h5/jssdk.html', 'updateAppMessageShareData|分享接口|分享给朋友'],
   ['微信客服', 'https://developer.work.weixin.qq.com/document/path/94677', '48小时|客服消息|接待|发送消息'],
 ]
-const repositories = ['xdevplatform/chat-xdk', 'tdlib/td', 'mtcute/mtcute', 'grammyjs/grammY', 'gram-js/gramjs',
+const repositories = ['xdevplatform/chat-xdk', 'tdlib/td', 'mtcute/mtcute', 'telegramdesktop/tdesktop', 'grammyjs/grammY', 'gram-js/gramjs',
   'fbsamples/whatsapp-api-examples', 'catamphetamine/libphonenumber-js', 'ngxson/wllama', 'microsoft/onnxruntime',
   'openai/sign-in-with-chatgpt-devkit', 'kewisch/ical.js']
 
@@ -38,11 +43,11 @@ export function semanticFingerprint(text, keywords) {
 }
 async function request(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(16000), headers: {
-    'User-Agent': 'zhiyin-router-source-review/0.1 (+https://github.com/rivermetstar/zhiyin-router)',
+    'User-Agent': 'zhiyin-router-source-review/0.2 (+https://github.com/rivermetstar/zhiyin-router)',
     'Accept-Language': 'en,zh-CN;q=0.8',
   } })
   if (!r.ok) throw Error('HTTP ' + r.status)
-  if (new URL(r.url).protocol !== 'https:' || /login|signin/i.test(new URL(r.url).pathname)) throw Error('需手工登录核对')
+  if (new URL(r.url).protocol !== 'https:' || /\/(login|signin)(\/|$)/i.test(new URL(r.url).pathname)) throw Error('需手工登录核对')
   return r
 }
 async function documentCheck([name, url, words]) {

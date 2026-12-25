@@ -36,7 +36,7 @@ export function PageTitle({ title, back }: { title: string; back?: () => void })
 }
 export function Avatar({ contact }: { contact: Contact }) {
   return contact.avatar != null ? <img className="avatar" src={import.meta.env.BASE_URL + 'art/avatar-' + contact.avatar + '.webp'} alt=""/> :
-    <span aria-hidden="true" className="avatar letter">{contact.name.slice(0, 1)}</span>
+    <span aria-hidden="true" className="avatar letter">{Array.from(contact.name)[0]}</span>
 }
 
 export function ChannelIcon({ platform }: { platform: Platform }) {

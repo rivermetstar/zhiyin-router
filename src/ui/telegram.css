@@ -1,0 +1,53 @@
+.tg-import { max-width: 640px; margin: auto; padding-bottom: 32px }
+.tg-import .card { padding: clamp(20px,3vw,32px); font-size: min(17px,1rem) }
+.tg-import h2 { font-size: 1.24em; letter-spacing: -.025em }
+.tg-title { display: flex; align-items: center; gap: 14px; margin-bottom: 23px }
+.tg-title .brand-icon { width: 52px; height: 52px; background: linear-gradient(160deg,#32b3f5,#058bd6) }
+.tg-title small { font-size: .85em; margin-top: 4px }
+.tg-steps { padding: 0; margin: 0; list-style: none; counter-reset: step }
+.tg-steps li { position: relative; display: flex; align-items: flex-start; gap: 13px; counter-increment: step; padding-block: 0 20px }
+.tg-steps li:last-child { padding-bottom: 4px }
+.tg-steps li:not(:last-child)::after { content: ''; position: absolute; width: 1px; background: #d7e5f8; top: 34px; bottom: 6px; left: 14px }
+.tg-steps li::before { content: counter(step); width: 29px; height: 29px; background: #eaf3ff; border-radius: 50%; display: grid; place-items: center; flex: none; color: #1555c8; font-size: 14px; font-weight: 650 }
+.tg-steps p,.tg-tip p { color: #415674; line-height: 1.65; margin-top: 4px; font-size: .9em }
+.tg-steps p strong { font-family: ui-monospace, monospace; font-size: .95em }
+.tg-example { display: flex; min-height: 46px; color: #134fc7; margin: 5px auto; font-size: .94em }
+.tg-example svg:last-child { width: 16px }
+.tg-tip { border-top: 1px solid var(--line); padding-top: 13px; text-align: left }
+.tg-tip details { margin: 0; border: 0; padding: 0; font-size: .92em }
+.tg-tip summary { color: var(--muted); line-height: 2; font-weight: 505 }
+.tg-tip p { font-size: 1em; margin-bottom: 9px }
+.tg-login h2 svg { color: var(--blue) }
+.tg-qr img { width: min(100%,276px); margin-inline: auto; image-rendering: pixelated; user-select: none }
+.tg-qr small { text-align: center }
+.tg-preview .search { margin-top: 16px }
+.tg-count { margin: 6px auto; font-size: .9em; flex-wrap: wrap; gap: 2px 9px }
+.tg-count .link-btn { font-size: .95em }
+.tg-people { max-height: min(35svh,310px); padding: 0 14px; background: #f5f9ff; border-radius: 13px; overflow-y: auto }
+.tg-people label { display: flex; align-items: center; gap: 12px; margin: 0; cursor: pointer; min-height: 50px; padding: 7px 0 }
+.tg-people label + label { border-top: 1px solid var(--line) }
+.tg-people small { font-size: .9em; margin-left: auto; text-align: right }
+.tg-people b { flex: 1 1 35%; min-width: 0; font-weight: 540 }
+@media (max-width: 740px) {
+  .tg-import .card { padding: 20px 17px 15px }
+  .tg-title { gap: 10px; margin-bottom: 21px }
+  .tg-title .brand-icon { width: 42px; height: 42px }
+  .tg-import h2 { font-size: 18px }
+  .tg-title small { font-size: 13px }
+  .tg-steps li { padding-bottom: 16px; gap: 9px }
+  .tg-steps li::before { width: 24px; height: 24px }
+  .tg-steps li:not(:last-child)::after { left: 12px; top: 28px }
+  .tg-steps b { font-size: 15px }
+  .tg-steps p { font-size: 14px }
+  .tg-people { padding: 0 10px }
+  .tg-people label { gap: 8px }
+  .tg-people small { font-size: 12px }
+  .tg-import button.primary { white-space: normal }
+}
+.tg-filter-info { margin: 0 0 8px; font-size: .82em }
+.tg-people b small { text-align: left; font-weight: 400; font-size: .82em }
+.tg-fresh { display: flex; padding: 14px 18px; width: 100%; background: #eaf3ff; border: 1px solid #cedeef; text-align: left; gap: 12px; border-radius: 15px; margin-bottom: 14px; font-size: .93em }
+.tg-fresh span:nth-child(2) { flex: 1 }
+.tg-fresh .brand-icon { width: 32px; height: 32px }
+.tg-fresh small { font-size: .87em; color: #435c79 }
+.tg-fresh>svg { color: #395c8f }

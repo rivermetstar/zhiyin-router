@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { pipeline } from 'node:stream/promises'
 import { resolve, extname, sep } from 'node:path'
 import { localService } from '../server/local.ts'
+import { telegramService } from '../server/telegram.ts'
 
 const port = Number(process.env.ZHIYIN_PORT ?? 4280)
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid port')
@@ -57,6 +58,11 @@ const server = createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(404)
     res.end()
   }
+})
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => {
+  server.close()
+  await telegramService.stop()
+  process.exit(0)
 })
 server.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? '端口已被使用。若已启动知音路由，请直接访问 ' + url : '本地启动失败')

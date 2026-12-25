@@ -5,6 +5,8 @@ import { blankContact, merge, parseInterests, readImport, saveContact } from '..
 import { log } from '../core/actions.ts'
 import { DAY, DEPTHS, FORMATS, INTENTS, PLATFORMS, type Channel, type Contact, type State } from '../core/types.ts'
 import { adapters } from '../platforms/adapters.ts'
+import { allowTelegramMatching, newTelegramContact, telegramAddress } from '../platforms/telegram-import.ts'
+import { TelegramChoices } from './TelegramChoices.tsx'
 import { Avatar, ChannelIcon, InlineError, PageTitle, Select, Sheet } from './primitives.tsx'
 
 function Toggles<T extends string>({ title, values, selected, update }: {
@@ -16,12 +18,16 @@ function Toggles<T extends string>({ title, values, selected, update }: {
   </div></fieldset>
 }
 
-export default function Contacts({ state, edit, notify, initial, consumed }: {
+export default function Contacts({ state, edit, notify, initial, consumed, telegram }: {
   state: State; edit: Edit; notify: (s: string) => void; initial?: Channel; consumed: () => void
+  telegram: () => void
 }) {
   const [text, setText] = useState('')
+  const [limit, setLimit] = useState(50)
   const [contact, setContact] = useState<Contact>()
   const [pending, setPending] = useState<Contact[]>()
+  const [matching, showMatching] = useState(false)
+  const fresh = state.scope === 'personal' ? state.contacts.filter(newTelegramContact) : []
   const [error, setError] = useState('')
   const [consent, setConsent] = useState(false)
   useEffect(() => {
@@ -30,7 +36,7 @@ export default function Contacts({ state, edit, notify, initial, consumed }: {
     setContact(saved ?? { ...blankContact(), channels: [initial], preferred: initial.platform })
     consumed()
   }, [initial, state, consumed])
-  const contacts = state.contacts.filter(c => [c.name, c.nickname, c.question, ...c.channels.map(ch => ch.platform),
+  const contacts = state.contacts.filter(c => [c.name, c.nickname, c.question, ...c.channels.flatMap(ch => [ch.platform, ch.account]),
     ...c.interests.map(t => t.label)].join(' ').toLowerCase().includes(text.toLowerCase().trim()))
   const view = (c: Contact) => { setError(''); setContact(c) }
   async function apply(mutate: (s: State) => void, success: string) {
@@ -45,22 +51,34 @@ export default function Contacts({ state, edit, notify, initial, consumed }: {
   return <div className="contacts">
     <PageTitle title="联系人"/>
     <div className="row between search-row">
-      <label className="search"><Search/><input type="search" aria-label="搜索联系人" placeholder="搜索名字、话题或平台" value={text} onChange={e => setText(e.target.value)}/></label>
+      <label className="search"><Search/><input type="search" aria-label="搜索联系人" placeholder="搜索名字、话题或平台" value={text} onChange={e => { setText(e.target.value); setLimit(50) }}/></label>
       <button className="secondary" onClick={() => { setError(''); setPending([]); setConsent(false) }}><Upload/>导入</button>
       <button className="primary" onClick={() => view(blankContact())}><CirclePlus/>添加</button>
     </div>
     <p className="note">{state.scope === 'demo' ? '这里仅供模拟，资料未加密。真实账号请在右上角切换到“我的联系人”后再添加。' : '只添加获准联系的账号。点击一位朋友可关联多个平台或合并身份。'}</p>
+    {!!fresh.length && <button className="tg-fresh" onClick={() => showMatching(true)}>
+      <ChannelIcon platform="Telegram"/>
+      <span>{fresh.length} 位新朋友尚未参与匹配<small>一起设置兴趣和联系权限</small></span><ChevronRight/>
+    </button>}
+    {matching && <AllowMatching people={fresh} edit={edit} close={() => showMatching(false)} notify={notify}/>}
     <div className="card collection">
-      {!contacts.length && <div className="empty"><p>{text ? '没有找到相关联系人' : '先添加一位愿意和你交流的朋友'}</p></div>}
-      {contacts.map(c => <button key={c.id} className="profile-line" onClick={() => view(c)}>
-        <Avatar contact={c}/><span className="grow"><b>{c.name}</b><small>{[c.relation, ...c.interests.filter(t => t.level === '长期').map(t => t.label)].filter(Boolean).join(' · ')}</small></span>
+      {!contacts.length && <div className="empty"><p>{text ? '没有找到相关联系人' : '先添加一位愿意和你交流的朋友'}</p>
+        {!text && <button className="text-btn" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入</button>}
+      </div>}
+      {contacts.slice(0, limit).map(c => {
+        const tg = c.channels.find(ch => ch.telegram)
+        return <button key={c.id} className="profile-line" onClick={() => view(c)}>
+        <Avatar contact={c}/><span className="grow"><b>{c.name}</b><small>{[tg && telegramAddress(tg), c.relation, ...c.interests.filter(t => t.level === '长期').map(t => t.label)].filter(Boolean).join(' · ')}</small></span>
         <span className="platform-list">{!c.allowed || !c.channels.some(ch => ch.enabled) ? <small>已停用</small> :
           c.channels.filter(ch => ch.enabled).map(ch => <ChannelIcon key={ch.platform} platform={ch.platform}/>)}</span>
         <ChevronRight/>
-      </button>)}
+      </button>})}
+      {contacts.length > limit && <button className="text-btn" onClick={() => setLimit(limit + 50)}>继续显示 · 共 {contacts.length} 位</button>}
     </div>
     {contact && <Editor state={state} original={contact} apply={apply} error={error} close={() => setContact(undefined)}/>}
     {pending && <Sheet title="导入联系人" close={() => setPending(undefined)}>
+      <button className="secondary wide" onClick={telegram}><ChannelIcon platform="Telegram"/>从 Telegram 批量导入</button>
+      <h3 className="sub">自定义名册</h3>
       <p className="note">仅导入自己整理的 JSON 名册。不会解析整段聊天。每批最多 100 位，导入后默认停用所有渠道。</p>
       <a className="download" href={import.meta.env.BASE_URL + "contacts.example.json"} download>下载格式示例</a>
       <input aria-label="选择 JSON 名册" type="file" accept=".json" onChange={async e => {
@@ -80,6 +98,37 @@ export default function Contacts({ state, edit, notify, initial, consumed }: {
       }, '已导入，请逐人启用')}>确认导入 {pending.length} 位</button>
     </Sheet>}
   </div>
+}
+
+function AllowMatching({ people, edit, close, notify }: {
+  people: Contact[]; edit: Edit; close: () => void; notify: (message: string) => void
+}) {
+  const [selected, select] = useState(new Set<Contact>())
+  const [labels, setLabels] = useState('')
+  const [consent, agree] = useState(false)
+  const [busy, saving] = useState(false)
+  const [error, fail] = useState('')
+  const commit = async () => {
+    if (busy || !selected.size || !consent) return
+    saving(true)
+    try {
+      const ids = new Set([...selected].map(c => c.id))
+      await edit(s => allowTelegramMatching(s, ids, labels, consent))
+      notify('已启用 ' + ids.size + ' 位朋友，分享前仍需确认')
+      close()
+    } catch (e) { fail((e as Error).message); saving(false) }
+  }
+  return <Sheet title="选择参与匹配的朋友" close={close}>
+    <p className="note">仅列出新导入且有 Telegram 账号的朋友。启用后可以推荐给你，发消息前仍需逐次确认。</p>
+    <TelegramChoices items={people} selected={selected} account={c => c.channels[0].account} disabled={busy}
+      detail={c => c.interests.map(i => i.label).join('、') || '待补兴趣'} change={next => { select(next); agree(false); fail('') }}/>
+    <label>补充共同兴趣<input value={labels} disabled={busy} maxLength={150} placeholder="如摄影、旅行，已有兴趣可留空"
+      onChange={e => { setLabels(e.target.value); agree(false); fail('') }}/></label>
+    <label className="check"><input type="checkbox" checked={consent} disabled={!selected.size || busy}
+      onChange={e => agree(e.target.checked)}/>我已核对所选账号并获准通过 Telegram 联系这些朋友</label>
+    <InlineError message={error}/>
+    <button className="primary wide" onClick={commit} disabled={!consent || busy || !selected.size}>启用 {selected.size} 位参与匹配</button>
+  </Sheet>
 }
 
 function Editor({ state, original, apply, close, error }: {
@@ -107,6 +156,8 @@ function Editor({ state, original, apply, close, error }: {
     <label>{title}<input value={c[key]} maxLength={['name', 'nickname'].includes(key) ? 30 : 180} onChange={e => patch({ [key]: e.target.value })} placeholder={hint}/></label>
   return <Sheet title={view === 'edit' ? exists ? '编辑联系人' : '添加联系人' : view === 'merge' ? '合并身份' : view === 'delete' ? '删除联系人' : '授权自动模拟'} close={close}>
     {view === 'edit' && <>
+      {original.channels.some(ch => ch.telegram) && !original.allowed &&
+        <p className="note">从 Telegram 导入。请核对账号、补充兴趣并开启联系权限。仅有数字 ID 时还需填写用户名或国际号码。</p>}
       <div className="pair">{field('name', '名字', '联系人名字')}{field('nickname', '称呼', '草稿中怎么叫对方')}</div>
       <label>长期兴趣<input placeholder="认知科学、AI 与人、旅行" value={long} onChange={e => setLong(e.target.value)}/></label>
       {field('question', '喜欢讨论的问题', '例如 AI 如何影响独立思考')}
@@ -123,13 +174,16 @@ function Editor({ state, original, apply, close, error }: {
       {PLATFORMS.map(p => {
         const channel = c.channels.find(ch => ch.platform === p)
         return <div key={p} className="channel-field">
-          <input type="checkbox" aria-label={'允许使用' + p} disabled={!channel} checked={channel?.enabled ?? false}
+          <input type="checkbox" aria-label={'允许使用' + p} disabled={!channel?.account} checked={channel?.enabled ?? false}
             onChange={e => patch({ channels: c.channels.map(ch => ch.platform === p ? { ...ch, enabled: e.target.checked } : ch) })}/>
           <ChannelIcon platform={p}/><label>{adapters[p].field}
             <input value={channel?.account ?? ''} maxLength={p === 'X' ? 200 : 64} placeholder={adapters[p].hint} onChange={e => {
               const account = e.target.value
               const channels = c.channels.filter(ch => ch.platform !== p)
-              if (account) channels.push({ platform: p, account, enabled: channel?.enabled ?? true })
+              const prior = original.channels.find(ch => ch.platform === p)
+              if (prior?.telegram && (!prior.account || !account || adapters[p].normalize(account) === prior.account)) {
+                channels.push({ ...prior, account, enabled: !!account && !!channel?.enabled })
+              } else if (account) channels.push({ platform: p, account, enabled: channel?.enabled ?? true })
               patch({ channels, preferred: c.channels.length ? c.preferred : p })
             }}/>
           </label>

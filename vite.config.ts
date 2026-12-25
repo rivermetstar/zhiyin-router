@@ -8,7 +8,8 @@ export default defineConfig({
   plugins: [react(), localService()],
   server: {
     host: '127.0.0.1', port: 5178,
-    fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,gguf}', '**/.git/**', '**/.dev.vars*'] },
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,gguf}', '**/.git/**', '**/.dev.vars*',
+      '**/local-runtime/**', '**/*.session*', '**/telegram.json', '**/result.json', '**/ChatExport_*/**', '**/DataExport_*/**'] },
   },
   preview: { host: '127.0.0.1', port: 4178 },
   worker: { format: 'es' },

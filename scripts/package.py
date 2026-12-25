@@ -10,7 +10,11 @@ NODE = "node-v24.24.0-win-x64"
 DIGEST = "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
 PUBLIC = {"index.html", "_headers", "sw.js", "manifest.webmanifest", "THIRD_PARTY.txt",
           "contacts.example.json", "icon-512.png", "icon-192.png"}
-APP = ["scripts/serve.mjs", "server/local.ts", "server/review.ts",
+APP = ["scripts/serve.mjs", "scripts/configure-telegram.mjs", "server/local.ts", "server/review.ts",
+       "server/telegram.ts", "local-runtime/telegram.mjs", "local-runtime/THIRD_PARTY.txt",
+       "local-runtime/mtcute.wasm", "local-runtime/mtcute-simd.wasm",
+       "desktop-notices/README.md", "desktop-notices/LGPL-3.0.txt", "desktop-notices/GPL-3.0.txt",
+       "desktop-notices/WASM-NOTICES.txt", "desktop-notices/mtcute-wasm-source.tar.gz",
        "src/core/analyze.ts", "src/core/types.ts", "src/core/topics.ts", "src/core/cloud.ts",
        "LICENSE", "THIRD_PARTY.md"]
 parser = ArgumentParser()
@@ -20,6 +24,14 @@ out = Path("release")
 out.mkdir(exist_ok=True)
 manifest = json.loads(Path("package.json").read_text(encoding="utf-8"))
 files = {p: Path(p).read_bytes() for p in APP}
+# When upgrading @mtcute/wasm, also update the corresponding sources and licensing.
+for path, digest in {
+    'local-runtime/mtcute.wasm': '1a3bd5cc18f43ea2b3bfafe2352ab61752a19ede25a5a32d12af00c06f2c37f2',
+    'local-runtime/mtcute-simd.wasm': '493aa23e6ea52b02eba6a9c7f0771b0d4e1a08133ae691ceecc935690c103da1',
+    'desktop-notices/mtcute-wasm-source.tar.gz': '267ba863ac4de8134c164b2dc3e42e42da9ba66cd5df0a68922cf8553eb29251',
+}.items():
+    if sha256(files[path]).hexdigest() != digest:
+        raise ValueError('Check desktop WASM binary and sources ' + path)
 files["package.json"] = json.dumps({key: manifest[key] for key in ["name","version","private","type","engines","license"]},
                                     indent=2).encode() + b"\n"
 for p in Path("packaging").iterdir():

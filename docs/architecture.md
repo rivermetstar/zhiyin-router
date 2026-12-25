@@ -46,7 +46,9 @@ flowchart TD
 | LogEntry | 随机 id、时间、动作、平台、联系人、话题、分数、带空间盐的摘要、人工投递结果及反馈时间。不记正文、API 凭据或外部聊天链接 |
 | Box | 个人数据加密封装。PBKDF2-HMAC-SHA256、600000 次、16 字节随机盐，派生不可导出的 AES-256-GCM 密钥。每次保存使用新的 12 字节 IV 和固定版本的附加认证数据。口令不写入数据库 |
 
-手工导入只接受[示例结构](../public/contacts.example.json)。每次上限 100 位和 256 KB，拒绝包含聊天字段的常见归档结构。导入后人和渠道均关闭。身份合并必须用户确认，保留主账号信息，自荐和兴趣记录归一，沿用更低上限和更严格的许可。同平台存在两个账号时先要求手动选择。不同形式的 X 身份和不同平台账号不能可靠推断为同一人，需要本人确认。
+自定义名册只接受[示例结构](../public/contacts.example.json)。每次上限 100 位和 256 KB，拒绝包含聊天字段的常见归档结构。导入后人和渠道均关闭。身份合并必须用户确认，保留主账号信息，自荐和兴趣记录归一，沿用更低上限和更严格的许可。同平台存在两个账号时先要求手动选择。不同形式的 X 身份和不同平台账号不能可靠推断为同一人，需要本人确认。
+
+[Telegram 导入模块](../src/platforms/telegram-import.ts)从 Desktop 文件或已获准的用户会话建立统一预览。只处理姓名、ID、用户名与国际号码。线性索引用 ID 和账号查重，不按姓名合并。联系人渠道可包含 telegram.userId 和仅新导入时设置的 pending。缺少用户名和号码时地址留空，不能生成跳转。保存、新增、批量设置匹配权限是独立操作。批量入口仅接受未编辑、未启用、未合并且可路由的单个 Telegram 身份。启用时仍为新朋友，不得自动分发。平台身份字段不参与向量或精排。
 
 个人空间默认锁定，刷新、切换回虚拟空间或闲置 15 分钟后重新上锁。加密防护主要针对磁盘中未解锁的资料。已解锁页面、浏览器扩展、设备使用者、恶意同源程序及剪贴板仍可能看到内容。选好强口令并保护终端。加密说明参考 [MDN AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams)。无跨设备同步。虚拟空间未加密，禁止用于真实名册。新日志写入时清理超过 180 天的旧事件。用户可在设置中删除当前空间。
 
@@ -77,6 +79,11 @@ flowchart TD
 | prepareHandoff | 空间、渠道、文字、风险和链接预填选择 → simulation、link 或 manual。只构造方案，不执行导航 |
 | dispatch | 状态副本、内容、已选匹配、渠道、最终文案、确认种类、可选系统分享 → 拒绝或带事件 id 的交接计划。成功保存后才打开应用 |
 | GET /api/status | 只在本机运行。返回 local 与 deepseek 布尔值，不返回密钥。静态公网站点未实现此接口 |
+| GET /api/telegram/status | 仅在本机返回 available 布尔值。公开站点无此接口 |
+| POST /api/telegram/start | 本机同源 JSON，需 X-Zhiyin-Action 取 telegram-import 和 consent 为真。每分钟最多 5 次，单个同时登录。返回短时随机标识，只留在内存 |
+| POST /api/telegram/poll | 以上同源和请求头限制同样适用。请求体携带本次 id，返回临时二维码、待确认账号尾号或状态，不返回会话凭证。所有连接响应禁用缓存 |
+| POST /api/telegram/read | 要求 id、确认阶段和独立的 consent。只执行一次读取，清理临时客户端，返回候选资料和是否需要检查设备。读取超时 20 秒 |
+| POST /api/telegram/cancel | 传 id。中止登录或丢弃读取中的结果，尝试退出并释放内存。退出未确认时提醒用户到 Telegram 设备管理中检查。关闭页面、切换空间或超时亦触发清理 |
 | POST /api/review | 本机同源、JSON、X-Zhiyin-Consent 取 once，最多 12000 字节，每进程每分钟最多 8 次。请求只含 idea、intent 和 1–3 个匿名候选的 topics、question、preferences。响应为 focus 与 ranking，每项为 index、reason、opener。400 无效输入、403 缺授权、413 过大、429 限额、502 远程失败、503 没配置。没有自动重试 |
 | POST /receive | 安装后的 Service Worker 接收 multipart 分享，字段为 title、text、url、media。仅在受控的浏览器导航中处理，无公网聊天上传端点 |
 

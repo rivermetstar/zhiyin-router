@@ -14,7 +14,7 @@ npm run check:sources -- --accept
 
 脚本检查 16 个官方页面和 11 个 GitHub 项目，过滤无关导航和脚本，记录相关字段指纹或仓库的归档状态、默认分支、最近推送及许可。每次保存本机时间快照和最新报告。`--accept` 会重新获取并更新成功来源的基线，失败项保留上次基线。报告目录不提交。单一页面访问失败会显式标记，全部失败以非零码退出。指纹变化不代表能力开通，没有变化也不能排除地区差异或登录后的新条款。
 
-2026 年 12 月 25 日核对了 27 项，其中 26 项可自动读取，X 自动化规则页对检查脚本返回 403，另行核对[公开规则](https://help.x.com/en/rules-and-policies/x-automation)。涉及法律和地域的限制始终以正式协议、平台控制台和平台书面回复为准。商业条款引用的登录后文件需由拥有权限的人单独复核。
+2026 年 12 月 25 日核对了 33 项，其中 32 项可自动读取，X 自动化规则页对检查脚本返回 403，另行核对[公开规则](https://help.x.com/en/rules-and-policies/x-automation)。涉及法律和地域的限制始终以正式协议、平台控制台和平台书面回复为准。商业条款引用的登录后文件需由拥有权限的人单独复核。
 
 ## 复用优先级
 
@@ -22,7 +22,8 @@ npm run check:sources -- --accept
 |---|---|---|
 | [系统号码选择器](https://developer.chrome.com/docs/capabilities/web-apis/contact-picker)、[ical.js](https://github.com/kewisch/ical.js) | 支持时只请求选择一人电话，其他设备按需解析单张名片 | 新浏览器支持、权限收紧或解析格式变化时复核。禁止自动扫描通讯录 |
 | [Telegram 链接](https://core.telegram.org/api/links)、[libphonenumber-js](https://github.com/catamphetamine/libphonenumber-js) | 用客户端现成入口和号码规范化，已集成 | 受支持的新草稿参数、可识别的会话类型或号码规则变化 |
-| [TDLib](https://github.com/tdlib/td)、[mtcute](https://github.com/mtcute/mtcute) | 官方客户端库与 TypeScript 候选。已用后者验证隔离测试环境连通性 | 个人授权和草稿同步有明确需求、许可明确、会话可安全存储时再接 |
+| [TDLib](https://github.com/tdlib/td)、[mtcute](https://github.com/mtcute/mtcute) | 后者已集成到桌面版的临时扫码导入 | 跟踪协议层、扫码失败、两步验证、退出行为和发行许可。升级时同步核验独立 WASM 源码与许可 |
+| [Telegram Desktop](https://github.com/telegramdesktop/tdesktop)、[通讯录接口](https://core.telegram.org/method/contacts.getContacts)、[网页登录](https://core.telegram.org/bots/telegram-login)、[扫码协议](https://core.telegram.org/api/qr-login) | 对照官方导出源码读取 contacts.list，忽略常聊名单。跟踪应用登记和 API 条款 | 导出字段变动、开放更小范围授权或网页端正式提供通讯录能力时重新验证 |
 | [grammY](https://github.com/grammyjs/grammY)、[GramJS](https://github.com/gram-js/gramjs) | 前者用于用户主动发起的独立 Bot 试验。后者本次核验为已归档，不新增依赖 | Bot API 主动授权及来宾模式扩大适用范围。归档库只读作参考 |
 | [官方 X Chat XDK](https://github.com/xdevplatform/chat-xdk) | 开发依赖和离线一对一夹具。生产界面走 X 客户端 | 旧 DM 迁移、新授权类型、官方收件人链接、已登录设备确认机制、价格或密钥变更 |
 | [WhatsApp API Examples](https://github.com/fbsamples/whatsapp-api-examples) | 官方商务样例只读参考。个人分享用 wa.me | 商务角色获准、有明确同意和合适地区、撤销和回执均验证后再试 |
