@@ -4,7 +4,7 @@
 
 这个独立分支只做抖音。**默认在本机运行，不发私信，不读浏览器 Cookie，不把聊天发给在线模型。** 演示中的 4 位联系人、20 条记录都是虚构的。
 
-[下载独立演示页](https://github.com/rivermetstar/zhiyin-router/releases/download/douyin-v0.1.0/zhiyin-demo.html) · [源码与安装包](https://github.com/rivermetstar/zhiyin-router/releases/tag/douyin-v0.1.0) · [API 与订阅](docs/api.md) · [连接与限制](docs/connect.md)
+[下载独立演示页](https://github.com/rivermetstar/zhiyin-router/raw/refs/heads/douyin/downloads/zhiyin-demo.html) · [源码与安装包](https://github.com/rivermetstar/zhiyin-router/releases/tag/douyin-v0.1.0) · [API 与订阅](docs/api.md) · [连接与限制](docs/connect.md)
 
 ![知音本机演示，左侧查看话题，右侧查看按时间排列的分享](docs/demo.png)
 
