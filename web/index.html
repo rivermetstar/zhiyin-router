@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>知音 · 抖音分享回顾</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/api.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap brand">
+        <svg viewBox="0 0 52 52" width="40" height="40" aria-hidden="true">
+          <rect width="52" height="52" rx="16" fill="#164ad2" />
+          <path
+            d="M12 29c0-9 6-15 15-15 8 0 13 4 13 11 0 8-6 13-16 13l-10 4 2-8"
+            fill="none"
+            stroke="white"
+            stroke-linejoin="round"
+            stroke-width="4"
+          />
+          <circle cx="23" cy="26" r="3.4" fill="#97f4c7" />
+          <circle cx="33" cy="26" r="3.4" fill="#97f4c7" />
+        </svg>
+        <strong>知音</strong><span>抖音分享回顾</span
+        ><small id="mode">本机服务</small>
+      </div>
+    </header>
+    <main class="wrap">
+      <form id="unlock" hidden>
+        <h1>打开本机归档</h1>
+        <label
+          >输入本机服务的 ZY_API_TOKEN<input
+            id="secret"
+            type="password"
+            required
+            autocomplete="off" /></label
+        ><button>打开</button>
+      </form>
+      <p id="error" role="alert" hidden></p>
+      <div id="app" hidden>
+        <section class="intro">
+          <div>
+            <h1>谁爱分享什么<span>？</span></h1>
+            <p id="counts"></p>
+          </div>
+          <form id="match">
+            <label for="prompt">想到了什么，看看和谁聊得来</label>
+            <div class="field">
+              <input
+                id="prompt"
+                required
+                maxlength="1000"
+                placeholder="输入一段想分享的话"
+              /><button>找同好 <span>↗</span></button>
+            </div>
+          </form>
+        </section>
+        <form id="filters">
+          <select id="topic" aria-label="主题">
+            <option value="">所有话题</option>
+          </select>
+          <select id="kind" aria-label="内容类型">
+            <option value="">全部类型</option>
+            <option value="video">视频分享</option>
+            <option value="text">文字消息</option>
+          </select>
+          <select id="direction" aria-label="方向">
+            <option value="">双向记录</option>
+            <option value="in">收到的</option>
+            <option value="out">发出的</option>
+          </select>
+          <select id="period" aria-label="时间">
+            <option value="">全部时间</option>
+            <option value="7">最近 7 天</option>
+            <option value="30">最近 30 天</option>
+            <option value="90">最近 90 天</option>
+          </select>
+          <input
+            id="q"
+            type="search"
+            placeholder="搜正文，按回车"
+            aria-label="搜索正文"
+            maxlength="128"
+            hidden
+          />
+          <button class="quiet" type="reset">重置</button>
+        </form>
+        <p id="result" hidden aria-live="polite"></p>
+        <div class="layout">
+          <section class="panel peers">
+            <h2>分享的人 <small id="total"></small></h2>
+            <div id="list"></div>
+          </section>
+          <section class="panel history">
+            <h2 id="heading">分享记录</h2>
+            <p id="summary"></p>
+            <div id="records"></div>
+            <button type="button" class="quiet" id="more" hidden>
+              加载更多 ↓
+            </button>
+          </section>
+        </div>
+        <footer>
+          话题只根据对方发来的文字与视频标题推测。同一个视频只计一次。不会自动发消息。
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

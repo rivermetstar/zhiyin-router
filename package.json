@@ -1,0 +1,40 @@
+{
+  "name": "zhiyin-douyin",
+  "version": "0.1.0",
+  "description": "在本机整理抖音单聊和视频分享，提供只读采集、按人回顾、主题检索与订阅。",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "zhiyin-douyin": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "src/*.js",
+    "web/*",
+    "examples/*.json",
+    "docs/*",
+    "scripts/*.js",
+    "test/*",
+    "LICENSE"
+  ],
+  "scripts": {
+    "demo": "node src/cli.js demo",
+    "start": "node src/cli.js serve",
+    "test": "node --test test/*.test.js",
+    "format": "prettier --write src test web examples scripts",
+    "standalone": "node scripts/standalone.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3"
+  },
+  "devDependencies": {
+    "prettier": "3.8.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rivermetstar/zhiyin-router.git"
+  },
+  "homepage": "https://github.com/rivermetstar/zhiyin-router/tree/douyin"
+}

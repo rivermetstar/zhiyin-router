@@ -1,0 +1,15 @@
+node_modules/
+dist/
+tmp/
+data/
+local/
+*.sqlite*
+*.db*
+*.tgz
+*.zip
+*.pem
+.env*
+*.local.*
+*cookie*
+*.log
+.DS_Store
