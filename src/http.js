@@ -1,3 +1,4 @@
+import { brief } from "./share.js";
 import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -70,7 +71,10 @@ function subscribe(db, req, res) {
   poll();
 }
 
-export function api(db, { token, demo = false, allowImport = false }) {
+export function api(
+  db,
+  { token, demo = false, allowImport = false, mcp = false },
+) {
   check(/^[a-zA-Z0-9_-]{32,128}$/.test(token ?? ""), "invalid_api_token");
   const expected = Buffer.from("Bearer " + token);
   const assets = new Map(
@@ -125,12 +129,24 @@ export function api(db, { token, demo = false, allowImport = false }) {
           "unauthorized",
           401,
         );
+        if (path === "/mcp" && mcp) {
+          if (req.method !== "POST") {
+            res.setHeader("Allow", "POST");
+            return send({ error: "post_only" }, 405);
+          }
+          const body = await json(req);
+          check(!Array.isArray(body), "no_batch");
+          const { mcpPost } = await import("./mcp.js");
+          await mcpPost(db, demo, req, res, body);
+          return;
+        }
         if (req.method === "GET") {
           if (path === "/v1/status")
             return send({
               demo,
               keepText: db.keepText,
               allowImport,
+              mcp,
               topics,
               revision: db.revision(),
             });
@@ -140,6 +156,7 @@ export function api(db, { token, demo = false, allowImport = false }) {
             return send({ items: db.query(filters(u.searchParams, true)) });
           if (path === "/v1/events") return subscribe(db, req, res);
         } else if (req.method === "POST") {
+          if (path === "/v1/brief") return send(brief((await json(req)) ?? {}));
           if (path === "/v1/match") {
             const body = await json(req);
             check(

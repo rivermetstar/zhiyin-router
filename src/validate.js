@@ -47,8 +47,18 @@ export function message(m) {
     "expected_unix_ms",
   );
   check(typeof m.text === "string" && m.text.length <= 4000, "invalid_text");
-  if (m.kind === "video") check(identifier(m.videoId), "missing_video_id");
-  else check(m.text.trim() && m.videoId === undefined, "invalid_text_message");
+  if (m.kind === "video") {
+    check(identifier(m.videoId), "missing_video_id");
+    if (m.transcript !== undefined)
+      check(
+        typeof m.transcript === "string" && m.transcript.length <= 24000,
+        "invalid_transcript",
+      );
+  } else
+    check(
+      m.text.trim() && m.videoId === undefined && m.transcript === undefined,
+      "invalid_text_message",
+    );
   return m;
 }
 export function filters(query, history = false) {

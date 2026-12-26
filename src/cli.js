@@ -41,6 +41,8 @@ async function main() {
     allowPositionals: true,
     options: {
       "keep-text": { type: "boolean" },
+      archive: { type: "boolean" },
+      mcp: { type: "boolean" },
       "allow-import": { type: "boolean" },
       port: { type: "string" },
       pages: { type: "string" },
@@ -55,7 +57,8 @@ async function main() {
   demo                      内存演示，不读账号
   import FILE               从本机 JSON 批量导入
   report                    输出各人的话题统计
-  serve [--allow-import]    本机看板与 API
+  mcp [--archive]           本机 stdio MCP，默认只读虚构演示
+  serve [--mcp] [--allow-import]    本机看板与 API
   discover                  只列出上游账号和可核实的单聊
   sync CONFIG               按名单读取一次
   watch CONFIG              按名单定期读取，需与 serve 搭配查看
@@ -70,6 +73,7 @@ async function main() {
         "import",
         "report",
         "serve",
+        "mcp",
         "discover",
         "sync",
         "watch",
@@ -81,7 +85,12 @@ async function main() {
     ["import", "watch", "sync", "forget"].includes(cmd) === Boolean(arg),
     "check_arguments",
   );
-  const demo = cmd === "demo";
+  check(!opts.archive || cmd === "mcp", "archive_flag_only_for_mcp");
+  check(
+    !opts.mcp || cmd === "demo" || cmd === "serve",
+    "mcp_flag_requires_http",
+  );
+  const demo = cmd === "demo" || (cmd === "mcp" && !opts.archive);
   const config = {
     mode: opts.transport ?? "auto",
     port: process.env.ZY_UPSTREAM_PORT ?? 18080,
@@ -139,6 +148,12 @@ async function main() {
           ),
         ).messages,
       );
+    if (cmd === "mcp") {
+      const { stdio } = await import("./mcp.js");
+      await stdio(db, demo);
+      serving = true;
+      return;
+    }
     const token = demo
       ? randomBytes(24).toString("hex")
       : process.env.ZY_API_TOKEN;
@@ -147,6 +162,7 @@ async function main() {
     const server = api(db, {
       demo,
       token,
+      mcp: opts.mcp === true,
       allowImport: !demo && opts["allow-import"] === true,
     });
     const port = integer(opts.port ?? 4286, 1024, 65535);

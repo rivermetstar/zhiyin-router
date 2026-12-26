@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "zhiyin-douyin": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "https://raw.githubusercontent.com/rivermetstar/zhiyin-router/douyin-v0.2.0/downloads/zhiyin-douyin-0.2.0.tgz",
+        "mcp"
+      ]
+    }
+  }
+}

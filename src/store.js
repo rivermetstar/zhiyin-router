@@ -97,7 +97,9 @@ export class Archive {
           m.kind,
           m.direction,
           video,
-          JSON.stringify(classify(m.text)),
+          JSON.stringify(
+            classify(m.transcript ? m.text + " " + m.transcript : m.text),
+          ),
           this.keepText ? m.text : null,
         ).changes;
       }
@@ -113,7 +115,7 @@ export class Archive {
       throw e;
     }
   }
-  query(f = {}, summary = false) {
+  query(f = {}, summary = false, showText = this.keepText) {
     const clauses = [],
       params = [];
     function where(expr, val) {
@@ -133,7 +135,7 @@ export class Archive {
     }
     const fields = summary
       ? "videoKey"
-      : this.keepText
+      : this.keepText && showText
         ? "body as text"
         : "NULL as text";
     const sql =

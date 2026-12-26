@@ -1,6 +1,6 @@
 {
   "name": "zhiyin-douyin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "在本机整理抖音单聊和视频分享，提供只读采集、按人回顾、主题检索与订阅。",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,8 @@
     "standalone": "node scripts/standalone.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.3"
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "prettier": "3.8.1"

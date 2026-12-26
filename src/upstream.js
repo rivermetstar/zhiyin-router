@@ -93,7 +93,7 @@ async function mcpReader(base, auth, timeout, enrich) {
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { StreamableHTTPClientTransport } =
     await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
-  const client = new Client({ name: "zhiyin-douyin", version: "0.1.0" });
+  const client = new Client({ name: "zhiyin-douyin", version: "0.2.0" });
   const url = new URL(base + "/mcp");
   let failure;
   const transport = new StreamableHTTPClientTransport(url, {
